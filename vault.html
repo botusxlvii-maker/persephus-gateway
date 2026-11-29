@@ -1,0 +1,3023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Persephus OS — Data Vault Platform</title>
+  <style>
+    :root {
+      --bg-app: #f2f2f7;
+      --bg-sidebar: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-inner: #f9f9fb;
+      --bg-hover: #f2f2f7;
+      --bg-active-nav: rgba(0, 122, 255, 0.12);
+      --border-subtle: #e5e5ea;
+      --border-bright: #d1d1d6;
+      --text-primary: #1c1c1e;
+      --text-secondary: #48484a;
+      --text-muted: #8e8e93;
+      --accent-cyan: #007aff;
+      --accent-cyan-hover: #0066d6;
+      --accent-cyan-text: #ffffff;
+      --status-green: #34c759;
+      --status-amber: #ff9500;
+      --status-blue: #007aff;
+      --status-purple: #af52de;
+      --status-red: #ff3b30;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Compact Sidebar */
+    .sidebar {
+      width: 248px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 12px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand { padding: 2px 10px 16px; }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      line-height: 1;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .brand-title img {
+      display: block;
+      max-height: 100px;
+      max-width: 200px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    .brand-subtitle { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
+
+    .nav-section { margin-bottom: 16px; }
+    .nav-label {
+      font-size: 10.5px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-muted); padding: 0 12px; margin-bottom: 6px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 7px 12px; border-radius: 10px; color: var(--text-secondary);
+      text-decoration: none; font-size: 13px; font-weight: 500;
+      transition: background 0.15s, color 0.15s; margin-bottom: 2px; cursor: pointer;
+    }
+    .nav-item-left { display: flex; align-items: center; gap: 10px; }
+    .nav-item:hover { background-color: var(--bg-hover); color: var(--text-primary); }
+    .nav-item.active { background-color: var(--bg-active-nav); color: var(--accent-cyan); font-weight: 600; }
+    .nav-item svg { width: 16px; height: 16px; opacity: 0.85; flex-shrink: 0; }
+
+    .nav-pill {
+      font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+      background-color: rgba(0, 122, 255, 0.12); color: var(--accent-cyan);
+    }
+
+    .user-profile {
+      display: flex; align-items: center; gap: 11px; padding: 12px 10px 4px;
+      border-top: 1px solid var(--border-subtle); cursor: pointer; border-radius: 10px; transition: background 0.15s;
+    }
+    .user-profile:hover { background-color: var(--bg-hover); }
+
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #007aff, #5ac8fa);
+      border: 1px solid rgba(0, 122, 255, 0.25); color: #ffffff;
+      font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .user-role { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Main Content */
+    .main { flex: 1; padding: 24px 32px 64px; max-width: 1400px; overflow-x: hidden; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 12px; flex-wrap: wrap; }
+    .page-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .page-subtitle { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px;
+      background-color: var(--bg-card); border: 1px solid var(--border-subtle);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      font-size: 12px; font-weight: 500; color: var(--text-secondary); cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .sync-pill:hover { border-color: var(--accent-cyan); background-color: var(--bg-hover); color: var(--text-primary); }
+
+    .sync-dot {
+      width: 7px; height: 7px; border-radius: 50%; background-color: var(--status-green);
+      box-shadow: 0 0 6px rgba(52, 199, 89, 0.55); animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; text-decoration: none;
+    }
+    .btn-secondary { background-color: var(--bg-card); border-color: var(--border-subtle); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); }
+    .btn-secondary:hover { background-color: var(--bg-hover); border-color: var(--border-bright); }
+    .btn-secondary.active-filter { border-color: var(--accent-cyan); color: var(--accent-cyan); background-color: var(--bg-active-nav); }
+    .btn-primary { background-color: var(--accent-cyan); color: var(--accent-cyan-text); }
+    .btn-primary:hover { background-color: var(--accent-cyan-hover); }
+    .btn-danger { background-color: rgba(255, 59, 48, 0.12); color: #ff3b30; border-color: rgba(255, 59, 48, 0.25); }
+    .btn-danger:hover { background-color: rgba(255, 59, 48, 0.2); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn-xs { padding: 4px 8px; font-size: 11.5px; }
+    .btn-ghost { background: transparent; color: var(--text-secondary); border-color: var(--border-subtle); }
+    .btn-ghost:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    /* KPI Row */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .kpi-card { background-color: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03); transition: border-color 0.15s; }
+    .kpi-card:hover { border-color: var(--border-bright); }
+    .kpi-label { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
+    .kpi-value { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+    .kpi-trend { font-size: 12px; color: #248a3d; font-weight: 600; }
+    .kpi-sub { font-size: 12px; color: var(--text-secondary); }
+
+    /* Section Containers */
+    .panel { background-color: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 20px 22px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03); }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
+    .panel-title { font-size: 16px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.01em; }
+    .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .search-input {
+      background: var(--bg-card-inner); border: 1px solid var(--border-subtle);
+      border-radius: 10px; padding: 6px 11px; color: var(--text-primary); font-size: 12.5px; min-width: 210px;
+    }
+    .search-input:focus, .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--accent-cyan); background: #ffffff;
+    }
+
+    /* Marketplace & Data Catalog Grid */
+    .marketplace-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .market-card {
+      background-color: var(--bg-card-inner); border: 1px solid var(--border-subtle); border-radius: 12px;
+      padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.15s;
+    }
+    .market-card:hover { border-color: var(--border-bright); }
+    .market-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 3px; color: var(--text-primary); }
+    .market-desc { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 16px; }
+    .market-specs {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 16px;
+      margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle);
+    }
+    .spec-label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 2px; }
+    .spec-value { font-size: 13px; font-weight: 500; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .dot-green { background-color: var(--status-green); }
+    .dot-amber { background-color: var(--status-amber); }
+    .dot-blue { background-color: var(--status-blue); }
+
+    .market-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .price-tag { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th {
+      font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--text-muted); padding: 10px 12px; border-bottom: 1px solid var(--border-subtle);
+    }
+    td { padding: 13px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background-color: rgba(0, 122, 255, 0.025); }
+    td.strong { color: var(--text-primary); font-weight: 600; }
+    .provider-code { color: var(--text-muted); font-weight: 400; font-size: 12px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; background-color: rgba(142, 142, 147, 0.12);
+      color: var(--text-primary); white-space: nowrap;
+    }
+    .badge-green { background-color: rgba(52, 199, 89, 0.14); color: #248a3d; }
+    .badge-amber { background-color: rgba(255, 149, 0, 0.14); color: #c93400; }
+    .badge-blue { background-color: rgba(0, 122, 255, 0.12); color: #0066d6; }
+    .badge-purple { background-color: rgba(175, 82, 222, 0.14); color: #8944ab; }
+    .badge-red { background-color: rgba(255, 59, 48, 0.14); color: #d70015; }
+
+    .status-select {
+      background: var(--bg-card-inner); border: 1px solid var(--border-subtle);
+      color: var(--text-primary); border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer;
+    }
+
+    .progress-track {
+      width: 100%; height: 8px; background: #e5e5ea; border-radius: 999px;
+      overflow: hidden; border: 1px solid var(--border-subtle); min-width: 110px;
+    }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #007aff, #5ac8fa); border-radius: 999px; transition: width 0.35s ease; }
+    .progress-fill.warn { background: linear-gradient(90deg, #ff9500, #ffcc00); }
+
+    /* Pipeline Kanban */
+    .pipeline-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .pipeline-col { background: var(--bg-card-inner); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px; min-height: 220px; }
+    .pipeline-col-header {
+      display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 600;
+      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);
+    }
+    .deal-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); transition: border-color 0.15s; }
+    .deal-card:hover { border-color: var(--border-bright); }
+    .deal-card:last-child { margin-bottom: 0; }
+    .deal-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .deal-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+    .deal-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--accent-cyan); }
+
+    /* Telemetry Strip */
+    .telemetry-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px;
+      padding: 10px 16px; margin-bottom: 20px; font-size: 12px; color: var(--text-secondary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .telemetry-metrics { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .telemetry-item strong { color: var(--accent-cyan); font-variant-numeric: tabular-nums; }
+
+    /* Sub-pages */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: none;
+      align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px;
+      width: 100%; max-width: 540px; padding: 22px; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.14);
+    }
+    .modal h2 { font-size: 17px; font-weight: 700; margin-bottom: 14px; color: var(--text-primary); }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; background: var(--bg-card-inner); border: 1px solid var(--border-subtle);
+      border-radius: 10px; padding: 9px 11px; color: var(--text-primary); font-size: 13px; font-family: inherit;
+    }
+    .form-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+    .action-cell { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .bridge-log {
+      background: #f2f2f7; border: 1px solid var(--border-subtle); border-radius: 10px;
+      padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+      color: var(--text-secondary); max-height: 115px; overflow-y: auto; margin-top: 10px; white-space: pre-wrap;
+    }
+
+    .summary-box {
+      background: var(--bg-card-inner); border: 1px solid var(--border-subtle); border-radius: 10px;
+      padding: 12px; font-size: 12px; color: var(--text-secondary); margin-top: 8px;
+    }
+    .summary-box strong { color: var(--text-primary); }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle); color: var(--text-primary); padding: 12px 16px;
+      border-radius: 12px; font-size: 13px; font-weight: 500; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+      transform: translateY(120%); opacity: 0; transition: all 0.25s ease; z-index: 100; max-width: 380px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+    /* Guided Tour / Coach Marks */
+    .tour-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0, 0, 0, 0.48);
+      pointer-events: auto;
+    }
+    .tour-overlay.active { display: block; }
+    .tour-spotlight {
+      position: absolute;
+      border-radius: 12px;
+      outline: 2px solid rgba(255, 255, 255, 0.9);
+      outline-offset: 0;
+      pointer-events: none;
+      background: transparent;
+      box-shadow:
+        0 0 0 9999px rgba(0, 0, 0, 0.48),
+        0 0 0 3px rgba(0, 122, 255, 0.7);
+      display: none;
+    }
+    .tour-overlay.active .tour-spotlight.visible { display: block; }
+    .tour-overlay.has-spot { background: transparent; }
+    .tour-tooltip {
+      position: fixed; z-index: 300; width: 300px; max-width: calc(100vw - 32px);
+      background: #ffffff; border: 1px solid var(--border-subtle); border-radius: 14px;
+      padding: 16px 18px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+      pointer-events: auto; font-size: 13px; line-height: 1.45;
+    }
+    .tour-tooltip.hidden { display: none !important; }
+    .tour-step-label {
+      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--accent-cyan); margin-bottom: 6px;
+    }
+    .tour-title { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; letter-spacing: -0.01em; }
+    .tour-body { color: var(--text-secondary); margin-bottom: 14px; }
+    .tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tour-nav { display: flex; gap: 6px; }
+    .tour-skip {
+      background: transparent; border: none; color: var(--text-muted); font-size: 12px;
+      font-weight: 500; cursor: pointer; padding: 4px 6px;
+    }
+    .tour-skip:hover { color: var(--text-primary); }
+    .tour-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 7px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s;
+    }
+    .tour-btn-primary { background: var(--accent-cyan); color: #fff; }
+    .tour-btn-primary:hover { background: var(--accent-cyan-hover); }
+    .tour-btn-ghost { background: var(--bg-card-inner); border-color: var(--border-subtle); color: var(--text-primary); }
+    .tour-btn-ghost:hover { background: var(--bg-hover); }
+    .tour-progress { display: flex; gap: 5px; margin-bottom: 12px; }
+    .tour-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--border-bright);
+      transition: background 0.2s;
+    }
+    .tour-dot.active { background: var(--accent-cyan); }
+    .tour-dot.done { background: rgba(0, 122, 255, 0.35); }
+    .tour-launcher {
+      position: fixed; bottom: 22px; left: 22px; z-index: 150;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 999px;
+      background: #007aff; border: 1px solid #007aff;
+      box-shadow: 0 4px 16px rgba(0, 122, 255, 0.35);
+      font-size: 13px; font-weight: 600; color: #ffffff;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .tour-launcher:hover { background: #0066d6; border-color: #0066d6; transform: translateY(-1px); }
+    .tour-launcher svg { width: 15px; height: 15px; opacity: 1; stroke: #fff; }
+    .tour-launcher.hidden { display: none !important; }
+    body.tour-active .sidebar,
+    body.tour-active .main { pointer-events: none; }
+    body.tour-active .tour-clickable { pointer-events: auto !important; position: relative; z-index: 205; }
+
+    @media (max-width: 1120px) { .pipeline-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border-subtle); }
+      .marketplace-grid, .pipeline-grid, .kpi-grid { grid-template-columns: 1fr; }
+      .main { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <a href="#dashboard" data-route="dashboard" class="brand-title" aria-label="Orbital Cloud Storage OS Home">
+          <img
+            src="images/me.png"
+            alt="Orbital Cloud Storage OS"
+            data-fallbacks="./images/orbital-cloud-storage-os.jpg|./images/orbitalai.png|./images/orbital-cloud-storage-os.png"
+            onerror="const list = (this.dataset.fallbacks || '').split('|').filter(Boolean); if (list.length) { this.src = list.shift(); this.dataset.fallbacks = list.join('|'); } else { this.style.display = 'none'; this.parentElement.textContent = 'Orbital Cloud Storage OS'; }"
+          >
+        </a>
+        <div class="brand-subtitle">Orbital Cloud Storage OS</div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Platform</div>
+        <a href="#dashboard" data-route="dashboard" class="nav-item active">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+            Dashboard
+          </span>
+        </a>
+        <a href="#marketplace" data-route="marketplace" class="nav-item">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path></svg>
+            Storage Pools
+          </span>
+        </a>
+        <a href="#orders" data-route="orders" class="nav-item">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Storage &amp; Vault Orders
+          </span>
+          <span class="nav-pill" id="nav-orders-count">0</span>
+        </a>
+        <a href="#capacity" data-route="capacity" class="nav-item">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle></svg>
+            Capacity
+          </span>
+        </a>
+        <a href="#customers" data-route="customers" class="nav-item">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            Customers
+          </span>
+          <span class="nav-pill" id="nav-customers-count">4</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Commercial</div>
+        <a href="#pricing" data-route="pricing" class="nav-item">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            Pricing &amp; Plans
+          </span>
+        </a>
+        <a href="#contracts" data-route="contracts" class="nav-item">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"></rect></svg>
+            Contracts
+          </span>
+          <span class="nav-pill" id="nav-contracts-count">3</span>
+        </a>
+        <a href="#pipeline" data-route="pipeline" class="nav-item">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            Sales Pipeline
+          </span>
+          <span class="nav-pill" id="nav-pipeline-count">7</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Operations</div>
+        <a href="#workloads" data-route="workloads" class="nav-item">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg>
+            Sync &amp; Transfers
+          </span>
+          <span class="nav-pill" id="nav-workloads-count">3</span>
+        </a>
+        <a href="#providers" data-route="providers" class="nav-item">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            Orbital Nodes
+          </span>
+          <span class="nav-pill" id="nav-providers-count">4</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="user-profile" onclick="openOperatorModal()" title="Click to configure operator session & relay">
+      <div class="avatar" id="sidebar-avatar">PO</div>
+      <div>
+        <div class="user-name" id="sidebar-operator-name">Persephus OS Admin</div>
+        <div class="user-role" id="sidebar-relay-label">US-West Ground Relay</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title" id="page-title">Dashboard</h1>
+        <div class="page-subtitle" id="page-subtitle">LEO storage telemetry, orbital vault pools &amp; active customer allocations</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="sync-pill" onclick="openBridgeModal()" title="Configure real satellite API, WebSocket, or NORAD TLE feed">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-status-text">Ground Gateway Live</span>
+        </button>
+        <button class="btn btn-secondary" id="topbar-tour-btn" onclick="startTour(0)">Take Tour</button>
+        <button class="btn btn-secondary" onclick="exportCurrentViewCSV()">Export CSV</button>
+        <button class="btn btn-secondary" onclick="openOrderModal()">+ Buy Storage Space</button>
+        <button class="btn btn-primary" onclick="openRequestModal('New Storage Allocation Request')">+ Custom Vault</button>
+      </div>
+    </header>
+
+    <!-- Live LEO Telemetry Bar -->
+    <div class="telemetry-bar">
+      <div class="telemetry-metrics">
+        <span class="telemetry-item">Active Relay: <strong id="telem-relay">US-West (Vandenberg-2)</strong></span>
+        <span class="telemetry-item">OISL Mesh Throughput: <strong id="telem-throughput">14.8 Gbps</strong></span>
+        <span class="telemetry-item">Next Ground Pass: <strong id="telem-pass" class="mono">00:14:28</strong></span>
+        <span class="telemetry-item">Constellation Nodes: <strong id="telem-nodes">18 / 18 Nominal</strong></span>
+      </div>
+      <div class="action-cell">
+        <button class="btn btn-ghost btn-xs" onclick="openBridgeModal()">Satellite Link API</button>
+        <button class="btn btn-ghost btn-xs" onclick="resetPlatformDemo()">Reset Demo Data</button>
+      </div>
+    </div>
+
+    <!-- KPI Metrics -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Orbital Storage</div>
+        <div class="kpi-value" id="kpi-capacity">34.5 TB</div>
+        <div class="kpi-trend" id="kpi-capacity-sub">46.6% of 74.0 TB provisioned</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Escrow &amp; Vault Orders</div>
+        <div class="kpi-value" id="kpi-escrow">$0.0k</div>
+        <div class="kpi-trend" id="kpi-escrow-sub">0 orders • $0 settled spread</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Monthly Revenue</div>
+        <div class="kpi-value" id="kpi-revenue">$286.1k</div>
+        <div class="kpi-trend" id="kpi-revenue-sub">↑ 8.4% vs prior cycle</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Gross Margin</div>
+        <div class="kpi-value" id="kpi-margin">27.1%</div>
+        <div class="kpi-sub">Target 25–30%</div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <div id="view-dashboard" class="view-section active">
+      <section class="panel" id="marketplace-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Orbital Storage Marketplace — Available Pools</h2>
+          <div class="filter-bar">
+            <button class="btn btn-secondary btn-sm active-filter" data-market-filter="all" onclick="setMarketFilter('all')">All</button>
+            <button class="btn btn-secondary btn-sm" data-market-filter="Available" onclick="setMarketFilter('Available')">Available</button>
+            <button class="btn btn-secondary btn-sm" data-market-filter="Limited" onclick="setMarketFilter('Limited')">Limited</button>
+            <button class="btn btn-secondary btn-sm" data-market-filter="Waitlist" onclick="setMarketFilter('Waitlist')">Waitlist</button>
+            <button class="btn btn-secondary btn-sm" onclick="navigateTo('marketplace')">View all</button>
+          </div>
+        </div>
+        <div class="marketplace-grid" id="dashboard-marketplace-cards"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Active Storage Requests</h2>
+          <div class="filter-bar">
+            <input type="text" id="request-search" class="search-input" placeholder="Filter customer, type or owner..." oninput="renderRequestsTable()">
+            <select id="request-status-filter" class="status-select" onchange="renderRequestsTable()">
+              <option value="all">All Statuses</option>
+              <option value="In review">In review</option>
+              <option value="Approved">Approved</option>
+              <option value="Negotiation">Negotiation</option>
+              <option value="Security review">Security review</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" onclick="navigateTo('pipeline')">View pipeline</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="requests-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Storage Request</th>
+                <th>Tier</th>
+                <th>Status</th>
+                <th>Value</th>
+                <th>Owner</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="requests-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Orbital Data Center Node Status</h2>
+          <button class="btn btn-secondary btn-sm" onclick="navigateTo('providers')">Manage nodes</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Orbital Data Center</th>
+                <th>Storage Tier</th>
+                <th>Allocation</th>
+                <th>Status</th>
+                <th>Next Pass Window</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-providers-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: FULL MARKETPLACE -->
+    <div id="view-marketplace" class="view-section">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Orbital Cloud Storage Marketplace — All Pools</h2>
+          <div class="filter-bar">
+            <button class="btn btn-secondary btn-sm active-filter" data-market-filter="all" onclick="setMarketFilter('all')">All</button>
+            <button class="btn btn-secondary btn-sm" data-market-filter="Available" onclick="setMarketFilter('Available')">Available</button>
+            <button class="btn btn-secondary btn-sm" data-market-filter="Limited" onclick="setMarketFilter('Limited')">Limited</button>
+            <button class="btn btn-secondary btn-sm" data-market-filter="Waitlist" onclick="setMarketFilter('Waitlist')">Waitlist</button>
+            <button class="btn btn-primary btn-sm" onclick="openRequestModal('Custom Storage Pool Allocation')">+ Request Custom Vault</button>
+          </div>
+        </div>
+        <div class="marketplace-grid" id="full-marketplace-cards"></div>
+      </section>
+    </div>
+
+    <!-- VIEW 2B: STORAGE & VAULT ORDERS (ESCROW & DELIVERY) -->
+    <div id="view-orders" class="view-section">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Orbital Storage &amp; Data Transfer Catalog</h2>
+            <div class="page-subtitle">Buy orbital storage space from your laptop, fund Stripe escrow &amp; unlock vault credentials or downlink bundles</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openOrderModal()">+ Buy Storage / Transfer</button>
+        </div>
+        <div class="marketplace-grid" id="data-catalog-cards"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Escrow Ledger &amp; Gated Delivery Vault</h2>
+          <div class="filter-bar">
+            <button class="btn btn-secondary btn-xs" onclick="hydrateOrdersFromGateway()">Refresh from Supabase</button>
+            <select id="order-escrow-filter" class="status-select" onchange="renderOrdersTable()">
+              <option value="all">All Escrow States</option>
+              <option value="Pending Funding">Pending Funding</option>
+              <option value="Funded in Escrow">Funded in Escrow</option>
+              <option value="Downlink Complete">Downlink Complete</option>
+              <option value="Settled">Settled</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Buyer</th>
+                <th>Storage / Pass</th>
+                <th>Price / Cost</th>
+                <th>Escrow State</th>
+                <th>Vault Credentials / Bundle</th>
+                <th>Settlement &amp; Access</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 3: CAPACITY -->
+    <div id="view-capacity" class="view-section">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title" id="capacity-panel-title">Orbital Storage Allocation (34.5 TB Active / 74.0 TB Provisioned)</h2>
+          <div class="filter-bar">
+            <button class="btn btn-secondary btn-sm" onclick="syncTelemetryNow()">Sync Telemetry</button>
+            <button class="btn btn-primary btn-sm" onclick="openCapacityModal()">+ Provision Segment</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Orbital Storage Segment</th>
+                <th>Active Storage Used</th>
+                <th>Utilization</th>
+                <th>Status</th>
+                <th>Adjust Allocation</th>
+              </tr>
+            </thead>
+            <tbody id="capacity-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 4: CUSTOMERS -->
+    <div id="view-customers" class="view-section">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Customer Accounts</h2>
+          <div class="filter-bar">
+            <input type="text" id="customer-search" class="search-input" placeholder="Search accounts or leads..." oninput="renderCustomersTable()">
+            <button class="btn btn-primary btn-sm" onclick="openCustomerModal()">+ Add Customer</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Organization</th>
+                <th>Storage Tier</th>
+                <th>Active Allocation</th>
+                <th>Account Lead</th>
+                <th>Health</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="customers-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 5: PRICING & PACKAGES -->
+    <div id="view-pricing" class="view-section">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Orbital Cloud Storage Pricing &amp; Plans</h2>
+          <div class="filter-bar">
+            <button class="btn btn-secondary btn-sm active-filter" id="billing-monthly-btn" onclick="setBillingCycle('monthly')">Monthly / On-Demand</button>
+            <button class="btn btn-secondary btn-sm" id="billing-annual-btn" onclick="setBillingCycle('annual')">Annual Commit (-15%)</button>
+            <button class="btn btn-primary btn-sm" onclick="openRequestModal('Custom Sovereign Vault Quote', 'Sovereign Vault', '$175,000')">Request Custom Quote</button>
+          </div>
+        </div>
+        <div class="marketplace-grid" id="pricing-cards"></div>
+      </section>
+    </div>
+
+    <!-- VIEW 6: CONTRACTS -->
+    <div id="view-contracts" class="view-section">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Active &amp; Pending Storage Contracts</h2>
+          <button class="btn btn-primary btn-sm" onclick="openContractModal()">+ Draft Contract</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Contract ID</th>
+                <th>Customer</th>
+                <th>Term</th>
+                <th>ACV</th>
+                <th>Status</th>
+                <th>Update Status</th>
+              </tr>
+            </thead>
+            <tbody id="contracts-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 7: SALES PIPELINE -->
+    <div id="view-pipeline" class="view-section">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title" id="pipeline-panel-title">Commercial Sales Pipeline</h2>
+          <button class="btn btn-primary btn-sm" onclick="openDealModal()">+ Add Deal</button>
+        </div>
+        <div class="pipeline-grid" id="pipeline-board"></div>
+      </section>
+    </div>
+
+    <!-- VIEW 8: WORKLOADS / SYNC TRANSFERS -->
+    <div id="view-workloads" class="view-section">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Active Laptop-to-Orbit Data Syncs</h2>
+          <div class="filter-bar">
+            <button class="btn btn-secondary btn-sm" onclick="pingContainers()">Ping Vault Nodes</button>
+            <button class="btn btn-primary btn-sm" onclick="openWorkloadModal()">+ Queue Data Sync</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Transfer ID</th>
+                <th>Dataset / Backup Job</th>
+                <th>Orbital Vault Pool</th>
+                <th>State</th>
+                <th>Duration</th>
+                <th>Controls</th>
+              </tr>
+            </thead>
+            <tbody id="workloads-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 9: PROVIDERS / ORBITAL NODES -->
+    <div id="view-providers" class="view-section">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Orbital Data Center Providers</h2>
+          <button class="btn btn-primary btn-sm" onclick="openOnboardProviderModal()">+ Onboard Node</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th>Storage Tier</th>
+                <th>Allocation</th>
+                <th>Status</th>
+                <th>Next Pass Window</th>
+                <th>Control</th>
+              </tr>
+            </thead>
+            <tbody id="providers-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 0. Satellite & Ground-Link Bridge Modal -->
+  <div class="modal-backdrop" id="bridge-modal">
+    <div class="modal">
+      <h2>Satellite &amp; Ground-Link Bridge</h2>
+      <div class="form-group">
+        <label>Data Source Mode</label>
+        <select id="bridge-mode" onchange="toggleBridgeFields()">
+          <option value="sim">Demo Simulator (Local Browser)</option>
+          <option value="celestrak">Live NORAD TLE Ephemeris (CelesTrak Public Feed)</option>
+          <option value="gateway" selected>Live Ground-Station / Constellation API (REST / WSS)</option>
+        </select>
+        <div class="form-hint">Switch from demo simulation to real orbital ephemeris or your ground-station API gateway.</div>
+      </div>
+
+      <div id="bridge-celestrak-fields" style="display:none;">
+        <div class="form-group">
+          <label>NORAD Catalog IDs (Comma-separated)</label>
+          <input type="text" id="bridge-norad-ids" placeholder="e.g. 25544, 48274, 57166">
+          <div class="form-hint">Fetches live orbital inclination, period &amp; pass telemetry from CelesTrak GP JSON API.</div>
+        </div>
+      </div>
+
+      <div id="bridge-gateway-fields" style="display:block;">
+        <div class="form-group">
+          <label>Telemetry &amp; Command Base URL (HTTPS or WSS)</label>
+          <input type="text" id="bridge-endpoint" placeholder="http://localhost:8080">
+          <div class="form-hint">Connects to /api/checkout, /api/orders, and /telemetry on your local or deployed server.</div>
+        </div>
+        <div class="form-group">
+          <label>API Bearer Token / Ground Pass Key</label>
+          <input type="password" id="bridge-token" placeholder="obx_live_••••••••••••••••">
+        </div>
+        <div class="form-group">
+          <label>Polling Interval (Seconds)</label>
+          <input type="number" id="bridge-poll-sec" min="2" max="120" value="5">
+        </div>
+      </div>
+
+      <div class="bridge-log" id="bridge-log">Bridge ready. Connected to local gateway.</div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="testSatelliteBridge()">Test Uplink</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('bridge-modal')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="saveBridgeConfig()">Apply &amp; Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 0B. Commercial Storage / Transfer Order Modal -->
+  <div class="modal-backdrop" id="order-modal">
+    <div class="modal">
+      <h2>Buy Orbital Storage Space or Data Pass</h2>
+      <form onsubmit="submitNewOrder(event)">
+        <div class="form-group">
+          <label>Buyer Organization / Account</label>
+          <input type="text" id="ord-buyer" placeholder="e.g. Polaris NewSpace" required>
+        </div>
+        <div class="form-group">
+          <label>Storage Allocation or Transfer Option</label>
+          <select id="ord-product" onchange="syncOrderPricingFromCatalog()">
+            <option value="cat-1">1 TB Orbital Cloud Storage Block (30-Day Lease) — $2,500 (Cost $1,700)</option>
+            <option value="cat-2">5 TB Sovereign Off-Planet Backup Vault (90-Day Lease) — $9,800 (Cost $6,900)</option>
+            <option value="cat-3">Priority Ground-to-Orbit Data Uplink Slot (500 GB) — $1,800 (Cost $1,100)</option>
+            <option value="cat-4">On-Demand Orbital Vault Downlink Retrieval (1 TB) — $3,200 (Cost $2,100)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Customer Price ($ USD)</label>
+          <input type="number" min="1" step="1" id="ord-price" value="2500" required oninput="updateOrderPreview()">
+        </div>
+        <div class="form-group">
+          <label>Upstream Orbital Node Cost ($ USD)</label>
+          <input type="number" min="0" step="1" id="ord-cost" value="1700" required oninput="updateOrderPreview()">
+        </div>
+        <div class="form-group">
+          <label>Initial Funding / Escrow Action</label>
+          <select id="ord-initial-escrow" onchange="updateOrderPreview()">
+            <option value="Pending Funding" selected>Proceed to Stripe Checkout (Saves Order &amp; Redirects)</option>
+            <option value="Funded in Escrow">Save as Funded in Escrow (Skip Stripe Redirect)</option>
+          </select>
+          <div class="form-hint">Orders are saved in Supabase and persisted across page reloads.</div>
+        </div>
+        <div class="summary-box" id="ord-margin-preview">
+          Brokerage Spread: <strong>$800 (32.0%)</strong> • Vault access: <strong>Locked until Funded in Escrow</strong>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('order-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Storage Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 0C. Delivery Package Modal -->
+  <div class="modal-backdrop" id="delivery-modal">
+    <div class="modal">
+      <h2 id="delivery-modal-title">Gated Orbital Vault Package</h2>
+      <div class="form-group">
+        <label>Vault Mount / Bundle Artifact</label>
+        <input type="text" id="deliv-artifact" readonly>
+      </div>
+      <div class="form-group">
+        <label>SHA-256 Checksum</label>
+        <input type="text" id="deliv-checksum" class="mono" readonly>
+      </div>
+      <div class="form-group">
+        <label>Ephemeral Mount / Download Endpoint</label>
+        <textarea id="deliv-token" rows="2" class="mono" readonly></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="copyDeliveryManifest()">Copy Manifest</button>
+        <button type="button" class="btn btn-primary" onclick="closeModal('delivery-modal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. Customer Request Modal -->
+  <div class="modal-backdrop" id="request-modal">
+    <div class="modal">
+      <h2 id="modal-title">New Storage Request</h2>
+      <form onsubmit="submitRequest(event)">
+        <div class="form-group">
+          <label>Customer / Organization</label>
+          <input type="text" id="req-customer" placeholder="e.g. AstroLabs Inc." required>
+        </div>
+        <div class="form-group">
+          <label>Storage Requirement Description</label>
+          <input type="text" id="req-desc" placeholder="e.g. 10 TB encrypted LEO cold backup – 6 months" required>
+        </div>
+        <div class="form-group">
+          <label>Storage Tier</label>
+          <select id="req-type">
+            <option value="Orbital SSD">Orbital SSD</option>
+            <option value="Hardened Vault">Hardened Vault</option>
+            <option value="Dedicated Node">Dedicated Node</option>
+            <option value="Sovereign Vault">Sovereign Vault</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Estimated Value ($)</label>
+          <input type="text" id="req-value" placeholder="$25,000" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('request-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Add Customer Modal -->
+  <div class="modal-backdrop" id="customer-modal">
+    <div class="modal">
+      <h2>Onboard Customer Account</h2>
+      <form onsubmit="submitNewCustomer(event)">
+        <div class="form-group">
+          <label>Organization</label>
+          <input type="text" id="new-cust-org" placeholder="e.g. Borealis Earth Systems" required>
+        </div>
+        <div class="form-group">
+          <label>Storage Tier</label>
+          <select id="new-cust-tier">
+            <option value="Starter Drive">Starter Drive</option>
+            <option value="Pro Backup" selected>Pro Backup</option>
+            <option value="Dedicated Node">Dedicated Node</option>
+            <option value="Sovereign Enterprise">Sovereign Enterprise</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Active Storage Allocation (TB)</label>
+          <input type="number" step="0.1" min="0.1" id="new-cust-alloc" placeholder="5.0" required>
+        </div>
+        <div class="form-group">
+          <label>Account Lead</label>
+          <input type="text" id="new-cust-lead" placeholder="e.g. Sarah K." required>
+        </div>
+        <div class="form-group">
+          <label>Health Status</label>
+          <select id="new-cust-health">
+            <option value="Healthy" selected>Healthy</option>
+            <option value="Renewal Due">Renewal Due</option>
+            <option value="Audit Active">Audit Active</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('customer-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Draft Contract Modal -->
+  <div class="modal-backdrop" id="contract-modal">
+    <div class="modal">
+      <h2>Draft Storage SLA Contract</h2>
+      <form onsubmit="submitNewContract(event)">
+        <div class="form-group">
+          <label>Customer Organization</label>
+          <input type="text" id="new-contract-cust" placeholder="e.g. OrbitAI" required>
+        </div>
+        <div class="form-group">
+          <label>Contract Term</label>
+          <select id="new-contract-term">
+            <option value="4 Months">4 Months</option>
+            <option value="12 Months" selected>12 Months</option>
+            <option value="24 Months">24 Months</option>
+            <option value="36 Months">36 Months</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Annual Contract Value ($)</label>
+          <input type="number" min="1000" step="500" id="new-contract-acv" placeholder="120000" required>
+        </div>
+        <div class="form-group">
+          <label>Initial Status</label>
+          <select id="new-contract-status">
+            <option value="Redlines" selected>Redlines</option>
+            <option value="Security Sign-off">Security Sign-off</option>
+            <option value="Executed">Executed</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('contract-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Contract</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Add Pipeline Deal Modal -->
+  <div class="modal-backdrop" id="deal-modal">
+    <div class="modal">
+      <h2>Add Storage Opportunity</h2>
+      <form onsubmit="submitNewDeal(event)">
+        <div class="form-group">
+          <label>Opportunity Title</label>
+          <input type="text" id="new-deal-title" placeholder="e.g. StarTrack 12 TB Vault" required>
+        </div>
+        <div class="form-group">
+          <label>Storage Tier</label>
+          <select id="new-deal-type">
+            <option value="Orbital SSD">Orbital SSD</option>
+            <option value="Hardened Vault">Hardened Vault</option>
+            <option value="Dedicated Node">Dedicated Node</option>
+            <option value="Sovereign Vault">Sovereign Vault</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Deal Owner</label>
+          <input type="text" id="new-deal-owner" placeholder="e.g. Sarah K." required>
+        </div>
+        <div class="form-group">
+          <label>Deal Value ($)</label>
+          <input type="number" min="1000" step="500" id="new-deal-value" placeholder="45000" required>
+        </div>
+        <div class="form-group">
+          <label>Initial Pipeline Stage</label>
+          <select id="new-deal-stage">
+            <option value="0" selected>Discovery</option>
+            <option value="1">Technical / Security</option>
+            <option value="2">Negotiation</option>
+            <option value="3">Closed Won (Nov)</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('deal-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Opportunity</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Deploy Data Sync Modal -->
+  <div class="modal-backdrop" id="workload-modal">
+    <div class="modal">
+      <h2>Queue Laptop-to-Orbit Data Sync</h2>
+      <form onsubmit="submitNewWorkload(event)">
+        <div class="form-group">
+          <label>Archive / Backup Name</label>
+          <input type="text" id="new-wk-name" placeholder="e.g. Q4 Cold Financial Ledger Snapshot (420 GB)" required>
+        </div>
+        <div class="form-group">
+          <label>Bucket / Local Path Reference</label>
+          <input type="text" id="new-wk-image" placeholder="persephus-os://vault-01/ledger-q4-encrypted.tar.zst" required>
+        </div>
+        <div class="form-group">
+          <label>Target Orbital Storage Pool</label>
+          <select id="new-wk-pool">
+            <option value="LEO Cold & Warm Storage Pool A (Kestrel)">LEO Cold & Warm Storage Pool A (Kestrel)</option>
+            <option value="High-Security Rad-Hard Vault (Helios)">High-Security Rad-Hard Vault (Helios)</option>
+            <option value="Dedicated Storage Enclave (Vanguard)">Dedicated Storage Enclave (Vanguard)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Transfer Mode</label>
+          <select id="new-wk-state">
+            <option value="Running" selected>Immediate Ground Relay Uplink (Running)</option>
+            <option value="Queued Pass">Next Ground Station Pass (Queued Pass)</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('workload-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Start Sync</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. Provision Capacity Segment Modal -->
+  <div class="modal-backdrop" id="capacity-modal">
+    <div class="modal">
+      <h2>Provision Orbital Storage Segment</h2>
+      <form onsubmit="submitNewCapacitySegment(event)">
+        <div class="form-group">
+          <label>Segment Name</label>
+          <input type="text" id="new-cap-name" placeholder="e.g. Polar Cold Archive (Kestrel-2)" required>
+        </div>
+        <div class="form-group">
+          <label>Active Used (TB)</label>
+          <input type="number" step="0.1" min="0" id="new-cap-used" value="4.0" required>
+        </div>
+        <div class="form-group">
+          <label>Total Provisioned (TB)</label>
+          <input type="number" step="0.5" min="1" id="new-cap-total" value="16.0" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('capacity-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Segment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 7. Provider Diagnostics / MSA Modal -->
+  <div class="modal-backdrop" id="provider-modal">
+    <div class="modal">
+      <h2 id="provider-modal-title">Orbital Node Diagnostics</h2>
+      <input type="hidden" id="prov-active-id">
+      <div class="form-group">
+        <label>Orbital Segment &amp; Relay Coverage</label>
+        <input type="text" id="prov-orbit" readonly>
+      </div>
+      <div class="form-group">
+        <label>Storage Array &amp; Link Telemetry</label>
+        <textarea id="prov-telemetry" rows="3" readonly></textarea>
+      </div>
+      <div class="form-group">
+        <label>SLA &amp; Next Pass Window</label>
+        <input type="text" id="prov-sla" readonly>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="prov-approve-msa-btn" style="display:none;" onclick="approveProviderMSA()">Execute MSA &amp; Bring Online</button>
+        <button type="button" class="btn btn-primary" onclick="closeModal('provider-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Onboard Provider Modal -->
+  <div class="modal-backdrop" id="onboard-provider-modal">
+    <div class="modal">
+      <h2>Onboard Orbital Data Center Node</h2>
+      <form onsubmit="submitNewProvider(event)">
+        <div class="form-group">
+          <label>Provider Name</label>
+          <input type="text" id="new-prov-name" placeholder="e.g. Lonestar Lunar & LEO Vaults" required>
+        </div>
+        <div class="form-group">
+          <label>Storage Tier</label>
+          <input type="text" id="new-prov-type" placeholder="e.g. Rad-Hard NVMe + OISL" required>
+        </div>
+        <div class="form-group">
+          <label>Allocation / Capacity</label>
+          <input type="text" id="new-prov-alloc" placeholder="e.g. Onboarding (0 / 12.0 TB)" required>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="new-prov-status">
+            <option value="Online">Online</option>
+            <option value="Limited">Limited</option>
+            <option value="Pending MSA" selected>Pending MSA</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Next Window</label>
+          <input type="text" id="new-prov-window" placeholder="e.g. Q2 2027 (est.)" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('onboard-provider-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Node</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 9. Operator Profile Modal -->
+  <div class="modal-backdrop" id="operator-modal">
+    <div class="modal">
+      <h2>Operator Session — Persephus OS Admin</h2>
+      <div class="form-group">
+        <label>Operator Callsign</label>
+        <input type="text" id="op-name-input" value="Persephus OS Admin">
+      </div>
+      <div class="form-group">
+        <label>Role &amp; Clearance</label>
+        <input type="text" value="Platform Operator (Full Fleet &amp; Storage Vault Access)" readonly>
+      </div>
+      <div class="form-group">
+        <label>Default Ground Relay Region</label>
+        <select id="relay-region">
+          <option value="US-West Ground Relay" selected>US-West Ground Relay (Vandenberg-2)</option>
+          <option value="EU-North Polar Relay">EU-North Polar Relay (Svalbard-4)</option>
+          <option value="AP-South Orbital Gateway">AP-South Orbital Gateway (Perth-1)</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('operator-modal')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="saveOperatorPrefs()">Save &amp; Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Guided Tour Overlay & Tooltip -->
+  <div class="tour-overlay" id="tour-overlay" aria-hidden="true">
+    <div class="tour-spotlight" id="tour-spotlight"></div>
+  </div>
+  <div class="tour-tooltip hidden" id="tour-tooltip" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div class="tour-progress" id="tour-progress"></div>
+    <div class="tour-step-label" id="tour-step-label"></div>
+    <div class="tour-title" id="tour-title"></div>
+    <div class="tour-body" id="tour-body"></div>
+    <div class="tour-actions">
+      <button type="button" class="tour-skip" id="tour-skip">Skip tour</button>
+      <div class="tour-nav">
+        <button type="button" class="tour-btn tour-btn-ghost" id="tour-prev">Back</button>
+        <button type="button" class="tour-btn tour-btn-primary" id="tour-next">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="tour-launcher" id="tour-launcher" title="Start product tour" onclick="startTour()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    Take a quick tour
+  </button>
+
+  <script>
+    const STORAGE_KEY = 'persephus_os_live_v3';
+
+    const ROUTE_META = {
+      dashboard: { title: 'Dashboard', subtitle: 'LEO storage telemetry, orbital vault pools & active customer allocations' },
+      marketplace: { title: 'Storage Pools', subtitle: 'Rent orbital SSD pools, radiation-hardened vaults & dedicated off-planet nodes' },
+      orders: { title: 'Storage & Vault Orders', subtitle: 'Buy orbital storage space from your laptop, fund Stripe escrow & unlock vault access' },
+      capacity: { title: 'Capacity', subtitle: 'Storage allocation across active orbital data center segments' },
+      customers: { title: 'Customers', subtitle: 'Commercial, research, and enterprise accounts storing data in orbit' },
+      pricing: { title: 'Pricing & Plans', subtitle: 'Per-GB monthly rates, reserved orbital vaults, and enterprise SLAs' },
+      contracts: { title: 'Contracts', subtitle: 'Master service agreements, orbital storage SLAs, and execution status' },
+      pipeline: { title: 'Sales Pipeline', subtitle: 'Opportunity stages across discovery, security review, and negotiation' },
+      workloads: { title: 'Sync & Transfers', subtitle: 'Live laptop-to-orbit data uploads and ground-station pass schedules' },
+      providers: { title: 'Orbital Nodes', subtitle: 'Satellite & orbital storage hardware partners connected to Persephus OS' }
+    };
+
+    const DEFAULT_STATE = {
+      route: 'dashboard',
+      marketFilter: 'all',
+      orderEscrowFilter: 'all',
+      billingCycle: 'monthly',
+      liveStream: true,
+      passSeconds: 868,
+      throughputGbps: 14.8,
+      nominalNodes: '18 / 18 Nominal',
+      bridge: {
+        mode: 'gateway',
+        noradIds: '25544, 48274, 57166',
+        endpoint: window.location.origin,
+        token: 'obx_live_orbex_token_999',
+        pollSec: 5
+      },
+      operator: { name: 'Persephus OS Admin', relay: 'US-West Ground Relay' },
+      dataCatalog: [
+        {
+          id: 'cat-1',
+          name: '1 TB Orbital Cloud Storage Block (30-Day Lease)',
+          kind: 'Orbital Storage Allocation',
+          desc: '1 TB radiation-tolerant LEO SSD partition with laptop browser upload & retrieval access',
+          provider: 'Aegis Orbital',
+          price: 2500,
+          cost: 1700,
+          artifact: 'persephus_vault_mount_1tb_v1.json (Credentials & Endpoint)',
+          checksum: 'sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08'
+        },
+        {
+          id: 'cat-2',
+          name: '5 TB Sovereign Off-Planet Backup Vault (90-Day Lease)',
+          kind: 'Encrypted Orbital Vault',
+          desc: 'Hardware-isolated 5 TB off-planet cold storage vault for immutable enterprise backups',
+          provider: 'Vanguard Space',
+          price: 9800,
+          cost: 6900,
+          artifact: 'vanguard_enclave_5tb_keys.tar.zst (42 MB)',
+          checksum: 'sha256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a'
+        },
+        {
+          id: 'cat-3',
+          name: 'Priority Ground-to-Orbit Data Uplink Slot (500 GB)',
+          kind: 'Data Uplink Bandwidth',
+          desc: 'Reserved S-Band/Ka-Band ground pass to beam up to 500 GB from your laptop to orbit',
+          provider: 'SatNOGS Sim / US-West',
+          price: 1800,
+          cost: 1100,
+          artifact: 'uplink_pass_manifest_w04.json (14 MB)',
+          checksum: 'sha256:ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d'
+        },
+        {
+          id: 'cat-4',
+          name: 'On-Demand Orbital Vault Downlink Retrieval (1 TB)',
+          kind: 'Data Downlink Retrieval',
+          desc: 'Scheduled high-speed downlink of stored orbital archive directly to your local machine',
+          provider: 'Kestrel Orbital',
+          price: 3200,
+          cost: 2100,
+          artifact: 'orbital_archive_bundle_20261128.tar.gz (1.0 TB)',
+          checksum: 'sha256:e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683'
+        }
+      ],
+      orders: [],
+      marketplace: [
+        {
+          id: 'mp-1', name: 'LEO Cold & Warm Storage Pool A', shortDesc: 'Aggregated orbital SSD • Multi-provider',
+          fullDesc: 'Aggregated orbital SSD storage • Multi-provider • 535 km Sun-Synchronous', status: 'Available',
+          specsDash: [['Type', 'Orbital SSD'], ['Pricing', 'Per TB / mo'], ['Status', 'Available'], ['Min', '100 GB']],
+          specsFull: [['Media', 'Rad-Tolerant NVMe'], ['Retrieval SLA', '~38 min median'], ['Status', 'Available (14.8 TB)'], ['Min Block', '100 GB']],
+          price: 'From $180/TB/mo', reqType: 'Orbital SSD', reqVal: '$180/TB/mo', ctaDash: 'Reserve', ctaFull: 'Reserve Storage'
+        },
+        {
+          id: 'mp-2', name: 'High-Security Rad-Hard Vault', shortDesc: 'Encrypted off-planet cold archives',
+          fullDesc: 'AES-256 encrypted, air-gapped orbital cold storage for critical backups', status: 'Available',
+          specsDash: [['Type', 'Hardened Vault'], ['Pricing', 'Per TB / mo'], ['Status', 'Available'], ['Min', '500 GB']],
+          specsFull: [['Encryption', 'AES-256 / FIPS 140-3'], ['Downlink Speed', '1.1 GB/s burst'], ['Status', 'Available (19.4 TB)'], ['Min Block', '500 GB']],
+          price: 'From $450/TB/mo', reqType: 'Hardened Vault', reqVal: '$450/TB/mo', ctaDash: 'Reserve', ctaFull: 'Configure Vault'
+        },
+        {
+          id: 'mp-3', name: 'Dedicated Orbital Storage Node', shortDesc: 'Single-tenant physical module',
+          fullDesc: 'Single-tenant storage module reservation with guaranteed ground pass windows', status: 'Limited',
+          specsDash: [['Type', 'Dedicated Node'], ['Pricing', 'Monthly'], ['Status', 'Limited'], ['Term', '3–12 mo']],
+          specsFull: [['Isolation', 'Hardware Enclave'], ['Billing', 'Monthly'], ['Status', 'Limited (2 slots)'], ['Term', '3–12 mo']],
+          price: 'From $12k/mo', reqType: 'Dedicated Node', reqVal: '$12,000', ctaDash: 'Reserve', ctaFull: 'Reserve Node'
+        },
+        {
+          id: 'mp-4', name: 'Sovereign Enterprise Data Vault', shortDesc: 'Off-planet disaster recovery nodes',
+          fullDesc: 'Custom orbital data residency & sovereign off-planet disaster recovery infrastructure', status: 'Waitlist',
+          specsDash: [['Type', 'Sovereign Vault'], ['Pricing', 'Enterprise'], ['Status', 'Waitlist'], ['Support', 'Managed']],
+          specsFull: [['Compliance', 'ITAR / Sovereign'], ['Support', '24/7 Mission Ops'], ['Status', 'Waitlist'], ['Onboarding', 'Q1–Q3 2027']],
+          price: 'Quote', reqType: 'Sovereign Vault', reqVal: 'Enterprise Quote', ctaDash: 'Join waitlist', ctaFull: 'Join waitlist'
+        }
+      ],
+      requests: [
+        { id: 'rq-1', customer: 'Aether Research Lab', desc: '8 TB LEO cold archive – 12 months', type: 'Orbital SSD', status: 'In review', value: '$17,280', owner: 'Sarah K.' },
+        { id: 'rq-2', customer: 'Polaris NewSpace', desc: 'Encrypted telemetry vault – 5 TB', type: 'Hardened Vault', status: 'Approved', value: '$27,000', owner: 'James L.' },
+        { id: 'rq-3', customer: 'Horizon University', desc: 'Dedicated 4-month storage module', type: 'Dedicated Node', status: 'Negotiation', value: '$48,000', owner: 'Sarah K.' },
+        { id: 'rq-4', customer: 'Nexus Defense Systems', desc: 'Air-gapped off-planet disaster recovery', type: 'Sovereign Vault', status: 'Security review', value: '$175,000', owner: 'Michael R.' },
+        { id: 'rq-5', customer: 'OrbitAI', desc: 'Model weight backup pool – 4 TB', type: 'Orbital SSD', status: 'In review', value: '$8,640', owner: 'James L.' }
+      ],
+      capacitySegments: [
+        { id: 'cap-1', name: 'LEO Storage Pool A (Kestrel Orbital)', used: 12.4, total: 20.0 },
+        { id: 'cap-2', name: 'Rad-Hard Cold Vault (Helios Telemetry)', used: 9.8, total: 24.0 },
+        { id: 'cap-3', name: 'Dedicated Storage Enclaves (Vanguard Space)', used: 12.3, total: 14.0 },
+        { id: 'cap-4', name: 'High-Density NVMe Vault (Aegis Orbital)', used: 0.0, total: 16.0 }
+      ],
+      customers: [
+        { id: 'cu-1', org: 'Aether Research Lab', tier: 'Pro Backup', alloc: 8.4, lead: 'Sarah K.', health: 'Healthy' },
+        { id: 'cu-2', org: 'Polaris NewSpace', tier: 'Pro Backup', alloc: 11.2, lead: 'James L.', health: 'Healthy' },
+        { id: 'cu-3', org: 'Horizon University', tier: 'Dedicated Node', alloc: 12.0, lead: 'Sarah K.', health: 'Renewal Due' },
+        { id: 'cu-4', org: 'Nexus Defense Systems', tier: 'Sovereign Enterprise', alloc: 15.3, lead: 'Michael R.', health: 'Audit Active' }
+      ],
+      pricingPackages: [
+        { id: 'pr-1', name: 'Starter Orbital Drive', desc: '100 GB – 1 TB • Instant laptop browser upload via ground relay', monthlyPrice: '$0.25 / GB-mo', annualPrice: '$0.21 / GB-mo', type: 'Orbital SSD', val: '$250/mo', btnText: 'Select Plan' },
+        { id: 'pr-2', name: 'Pro Off-Planet Backup', desc: '5 TB Pool • Automated encrypted sync & priority downlink passes', monthlyPrice: '$1,100 / mo', annualPrice: '$935 / mo', type: 'Hardened Vault', val: '$1,100/mo', btnText: 'Select Plan' },
+        { id: 'pr-3', name: 'Dedicated Storage Node', desc: '16 TB Enclave • Single-tenant orbital hardware with guaranteed SLAs', monthlyPrice: '$12,000 / mo', annualPrice: '$10,200 / mo', type: 'Dedicated Node', val: '$12,000/mo', btnText: 'Select Plan' },
+        { id: 'pr-4', name: 'Sovereign Enterprise Vault', desc: 'Custom PB Scale • Air-gapped off-planet disaster recovery & dedicated links', monthlyPrice: 'Custom SLA', annualPrice: 'Custom Multi-Year SLA', type: 'Sovereign Vault', val: '$175,000', btnText: 'Contact Sales' }
+      ],
+      contracts: [
+        { id: 'OBX-2026-104', customer: 'Polaris NewSpace', term: '12 Months', acv: 270000, status: 'Executed' },
+        { id: 'OBX-2026-119', customer: 'Horizon University', term: '4 Months', acv: 48000, status: 'Redlines' },
+        { id: 'OBX-2026-127', customer: 'Nexus Defense Systems', term: '24 Months', acv: 1400000, status: 'Security Sign-off' }
+      ],
+      deals: [
+        { id: 'dl-1', title: 'OrbitAI 4 TB Weight Vault', type: 'Orbital SSD', owner: 'James L.', value: 18000, stage: 0 },
+        { id: 'dl-2', title: 'Helios Archive Mirror', type: 'Hardened Vault', owner: 'Sarah K.', value: 64000, stage: 0 },
+        { id: 'dl-3', title: 'Aether 8 TB Cold Pool', type: 'Orbital SSD', owner: 'Sarah K.', value: 34000, stage: 1 },
+        { id: 'dl-4', title: 'Nexus Sovereign Vault', type: 'Sovereign Vault', owner: 'Michael R.', value: 175000, stage: 1 },
+        { id: 'dl-5', title: 'Horizon 4-Mo Node', type: 'Dedicated Node', owner: 'Sarah K.', value: 48000, stage: 2 },
+        { id: 'dl-6', title: 'Polaris 5 TB Backup', type: 'Hardened Vault', owner: 'James L.', value: 27000, stage: 3 },
+        { id: 'dl-7', title: 'Vanguard Off-Planet DR', type: 'Dedicated Node', owner: 'Michael R.', value: 61000, stage: 3 }
+      ],
+      workloads: [
+        { id: 'SYNC-9041', name: 'Encrypted Financial Ledger Snapshot (1.2 TB)', pool: 'Rad-Hard Cold Vault (Helios)', state: 'Running', runtimeSec: 51720 },
+        { id: 'SYNC-9048', name: 'AI Checkpoint Backup Bundle (640 GB)', pool: 'LEO Storage Pool A (Kestrel)', state: 'Running', runtimeSec: 24540 },
+        { id: 'SYNC-9052', name: 'Air-Gapped Sovereign Key Escrow Sync', pool: 'Dedicated Storage Enclave (Vanguard)', state: 'Queued Pass', runtimeSec: 0 }
+      ],
+      providers: [
+        {
+          id: 'alpha', name: 'Kestrel Orbital', code: '(Alpha)', type: 'Orbital SSD + OISL',
+          alloc: '62% (12.4 / 20.0 TB)', status: 'Online', window: 'Continuous (~38m pass)',
+          orbit: '535 km Sun-Synchronous Orbit • US-West & Svalbard Ground Relays',
+          telemetry: 'Rad-hard NVMe storage array online; OISL link nominal; peak core temp 58°C; zero bit-rot parity errors.',
+          sla: '99.95% uptime SLA • ~38 min median retrieval pass • Continuous pass windows'
+        },
+        {
+          id: 'beta', name: 'Helios Telemetry', code: '(Beta)', type: 'Hardened Cold Vault',
+          alloc: '41% (9.8 / 24.0 TB)', status: 'Online', window: 'Continuous (~55m pass)',
+          orbit: '510 km Low Earth Orbit • Polar & Mid-Latitude Gateway Passes',
+          telemetry: 'Encrypted cold storage array healthy; 4 active ingest queues; storage I/O nominal at 1.1 GB/s burst.',
+          sla: '99.90% uptime SLA • ~55 min pass turnaround • Continuous scheduled passes'
+        },
+        {
+          id: 'gamma', name: 'Vanguard Space', code: '(Gamma)', type: 'Dedicated Storage Enclave',
+          alloc: '88% (12.3 / 14.0 TB)', status: 'Limited', window: 'Q3 2027',
+          orbit: '560 km Inclined Orbit • Dedicated Encrypted Ground Stations',
+          telemetry: 'Hardware-isolated storage enclaves at 88% capacity (12.3 / 14.0 TB); power & thermal margins nominal.',
+          sla: '99.99% mission SLA • Next dedicated module window: Q3 2027'
+        },
+        {
+          id: 'delta', name: 'Aegis Orbital', code: '(Delta)', type: 'High-Density NVMe Vault',
+          alloc: 'Onboarding (0 / 16.0 TB)', status: 'Pending MSA', window: 'Q1 2027 (est.)',
+          orbit: '490 km Low Earth Orbit • Multi-Gateway Ground Network (16.0 TB Planned)',
+          telemetry: 'Storage array telemetry link verified in test pass; awaiting final Master Services Agreement (MSA) execution.',
+          sla: 'Status: Pending MSA • Target activation window: Q1 2027 (est.)'
+        }
+      ]
+    };
+
+    let state = loadState();
+    let bridgeTimer = null;
+    let bridgeSocket = null;
+
+    function getGatewayBaseUrl() {
+      const configured = (state.bridge?.endpoint || '').trim();
+      if (configured && configured.startsWith('http')) {
+        return configured.replace(/\/+$/, '');
+      }
+      return window.location.origin.replace(/\/+$/, '');
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const merged = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+          merged.bridge = {
+            ...DEFAULT_STATE.bridge,
+            ...(parsed.bridge || {}),
+            mode: 'gateway',
+            endpoint: (parsed.bridge?.endpoint && parsed.bridge.endpoint.startsWith('http'))
+              ? parsed.bridge.endpoint
+              : window.location.origin
+          };
+          if (!Array.isArray(merged.dataCatalog) || !merged.dataCatalog.length) {
+            merged.dataCatalog = JSON.parse(JSON.stringify(DEFAULT_STATE.dataCatalog));
+          }
+          return merged;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function resetPlatformDemo() {
+      disconnectBridge();
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+      hydrateOrdersFromGateway();
+      navigateTo(state.route);
+      showToast('Platform UI reset; reloading live orders from Supabase.');
+    }
+
+    function logBridge(msg) {
+      const box = document.getElementById('bridge-log');
+      if (!box) return;
+      const stamp = new Date().toISOString().split('T')[1].slice(0, 8) + 'Z';
+      box.textContent = `[${stamp}] ${msg}\n` + box.textContent;
+    }
+
+    function openBridgeModal() {
+      document.getElementById('bridge-mode').value = state.bridge.mode || 'gateway';
+      document.getElementById('bridge-norad-ids').value = state.bridge.noradIds || '25544, 48274, 57166';
+      document.getElementById('bridge-endpoint').value = getGatewayBaseUrl();
+      document.getElementById('bridge-token').value = state.bridge.token || '';
+      document.getElementById('bridge-poll-sec').value = state.bridge.pollSec || 5;
+      toggleBridgeFields();
+      openModal('bridge-modal');
+    }
+
+    function toggleBridgeFields() {
+      const mode = document.getElementById('bridge-mode').value;
+      document.getElementById('bridge-celestrak-fields').style.display = mode === 'celestrak' ? 'block' : 'none';
+      document.getElementById('bridge-gateway-fields').style.display = mode === 'gateway' ? 'block' : 'none';
+    }
+
+    function disconnectBridge() {
+      if (bridgeTimer) { clearInterval(bridgeTimer); bridgeTimer = null; }
+      if (bridgeSocket) { try { bridgeSocket.close(); } catch (e) {} bridgeSocket = null; }
+    }
+
+    async function fetchCelesTrakTelemetry(noradCsv) {
+      const ids = noradCsv.split(',').map(s => s.trim()).filter(Boolean);
+      if (!ids.length) throw new Error('No NORAD IDs specified.');
+      const url = `https://celestrak.org/NORAD/elements/gp.php?CATNR=${encodeURIComponent(ids.join(','))}&FORMAT=JSON`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`CelesTrak HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data) || !data.length) throw new Error('No orbital elements returned for NORAD IDs.');
+
+      const primary = data[0];
+      const meanMotion = parseFloat(primary.MEAN_MOTION) || 15.5;
+      const orbitalPeriodSec = Math.round(86400 / meanMotion);
+      state.passSeconds = orbitalPeriodSec % 2400;
+      state.nominalNodes = `${data.length} / ${ids.length} Tracked (NORAD)`;
+      document.getElementById('telem-nodes').textContent = state.nominalNodes;
+      document.getElementById('telem-pass').textContent = formatCountdown(state.passSeconds);
+
+      if (state.providers[0]) {
+        state.providers[0].orbit = `${primary.OBJECT_NAME} (NORAD ${primary.NORAD_CAT_ID}) • Inclination ${Number(primary.INCLINATION).toFixed(2)}°`;
+        state.providers[0].telemetry = `Live TLE Epoch ${primary.EPOCH} • Mean Motion ${meanMotion.toFixed(4)} rev/day • Eccentricity ${primary.ECCENTRICITY}`;
+      }
+      renderProvidersTables();
+      return data;
+    }
+
+    async function fetchGatewayTelemetry(endpoint, token) {
+      const cleanBase = (endpoint || getGatewayBaseUrl()).replace(/\/+$/, '');
+      const headers = { 'Accept': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const res = await fetch(`${cleanBase}/api/orders`, { headers });
+      if (!res.ok) throw new Error(`Gateway HTTP ${res.status}`);
+      const payload = await res.json();
+      if (Array.isArray(payload.orders)) {
+        state.orders = payload.orders.map(normalizeOrderRow);
+        saveState();
+        renderOrdersSection();
+        updateKPIsAndNavBadges();
+      }
+      return payload;
+    }
+
+    async function dispatchWorkloadToGateway(workloadObj) {
+      const cleanBase = getGatewayBaseUrl();
+      const headers = { 'Content-Type': 'application/json' };
+      if (state.bridge?.token) headers['Authorization'] = `Bearer ${state.bridge.token}`;
+      const res = await fetch(`${cleanBase}/workloads`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(workloadObj)
+      });
+      if (!res.ok) throw new Error(`Uplink rejected (HTTP ${res.status})`);
+      return await res.json();
+    }
+
+    async function syncOrderToGateway(path, payload) {
+      const cleanBase = getGatewayBaseUrl();
+      const headers = { 'Content-Type': 'application/json' };
+      if (state.bridge?.token) headers['Authorization'] = `Bearer ${state.bridge.token}`;
+      const res = await fetch(`${cleanBase}${path}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload || {})
+      });
+      if (!res.ok) throw new Error(`Gateway ${path} returned ${res.status}`);
+      return await res.json();
+    }
+
+    async function startStripeCheckout(orderId) {
+      const ord = state.orders.find(o => String(o.id) === String(orderId));
+      if (!ord) return;
+      const cleanBase = getGatewayBaseUrl();
+      try {
+        const res = await fetch(`${cleanBase}/api/checkout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            buyerName: ord.buyer,
+            itemName: ord.productName,
+            amountUsd: ord.price
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || 'Could not start Stripe Checkout.');
+          return;
+        }
+        if (data.checkoutUrl) {
+          window.location.href = data.checkoutUrl;
+        }
+      } catch (err) {
+        showToast(`Stripe Checkout error: ${err.message}`);
+      }
+    }
+
+    function normalizeOrderRow(o) {
+      const itemName = o.productName || o.item_name || 'Orbital Storage Allocation';
+      const match = (state.dataCatalog || []).find(c => c.name === itemName) || state.dataCatalog[0];
+      return {
+        id: String(o.id),
+        buyer: o.buyer || o.buyer_name || 'Customer',
+        catalogId: o.catalogId || match?.id || 'cat-1',
+        productName: itemName,
+        provider: o.provider || match?.provider || 'Aegis Orbital',
+        price: Number(o.price ?? o.amount_usd ?? 0),
+        cost: Number(o.cost ?? match?.cost ?? 0),
+        escrowState: o.escrowState || o.escrow_state || 'Pending Funding',
+        artifact: o.artifact || match?.artifact || 'persephus_vault_mount_1tb_v1.json (Credentials & Endpoint)',
+        checksum: o.checksum || match?.checksum || 'sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+        deliveryToken: o.deliveryToken || o.delivery_token || `obx_dlv_${o.id}`
+      };
+    }
+
+    async function hydrateOrdersFromGateway() {
+      const cleanBase = getGatewayBaseUrl();
+      const headers = { 'Accept': 'application/json' };
+      if (state.bridge?.token) headers['Authorization'] = `Bearer ${state.bridge.token}`;
+
+      try {
+        const res = await fetch(`${cleanBase}/api/orders`, { headers });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.orders)) {
+          state.orders = data.orders.map(normalizeOrderRow);
+          saveState();
+          renderOrdersSection();
+          updateKPIsAndNavBadges();
+        }
+      } catch (e) {}
+    }
+
+    async function testSatelliteBridge() {
+      const mode = document.getElementById('bridge-mode').value;
+      try {
+        if (mode === 'sim') {
+          logBridge('Simulator active. Local loop healthy (1000ms tick).');
+        } else if (mode === 'celestrak') {
+          const ids = document.getElementById('bridge-norad-ids').value;
+          logBridge(`Querying CelesTrak GP API for NORAD [${ids}]...`);
+          const sats = await fetchCelesTrakTelemetry(ids);
+          logBridge(`SUCCESS: Locked onto ${sats.map(s => s.OBJECT_NAME).join(', ')}.`);
+        } else if (mode === 'gateway') {
+          const ep = document.getElementById('bridge-endpoint').value.trim() || getGatewayBaseUrl();
+          const tok = document.getElementById('bridge-token').value.trim();
+          logBridge(`Handshaking with ${ep}/api/orders...`);
+          const data = await fetchGatewayTelemetry(ep, tok);
+          logBridge(`SUCCESS: Connected to Supabase gateway (${(data.orders || []).length} orders loaded).`);
+        }
+      } catch (err) {
+        logBridge(`ERROR: ${err.message}`);
+      }
+    }
+
+    function startActiveBridge() {
+      disconnectBridge();
+      const { mode, noradIds, endpoint, token, pollSec } = state.bridge;
+      updateLiveIndicator();
+
+      if (mode === 'celestrak') {
+        fetchCelesTrakTelemetry(noradIds).catch(e => logBridge(`TLE sync error: ${e.message}`));
+        bridgeTimer = setInterval(() => {
+          fetchCelesTrakTelemetry(noradIds).catch(() => {});
+        }, 60000);
+      } else {
+        const targetEp = (endpoint && endpoint.startsWith('http')) ? endpoint : getGatewayBaseUrl();
+        fetchGatewayTelemetry(targetEp, token).catch(() => {});
+        bridgeTimer = setInterval(() => {
+          fetchGatewayTelemetry(targetEp, token).catch(() => {});
+        }, Math.max(5, Number(pollSec) || 10) * 1000);
+      }
+    }
+
+    function saveBridgeConfig() {
+      state.bridge = {
+        mode: document.getElementById('bridge-mode').value,
+        noradIds: document.getElementById('bridge-norad-ids').value.trim(),
+        endpoint: document.getElementById('bridge-endpoint').value.trim() || getGatewayBaseUrl(),
+        token: document.getElementById('bridge-token').value.trim(),
+        pollSec: parseInt(document.getElementById('bridge-poll-sec').value, 10) || 5
+      };
+      saveState();
+      startActiveBridge();
+      closeModal('bridge-modal');
+      showToast(`Satellite bridge mode set to: ${state.bridge.mode.toUpperCase()}`);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = String(str ?? '');
+      return div.innerHTML;
+    }
+
+    function formatCurrency(num) { return '$' + Number(num || 0).toLocaleString(); }
+
+    function formatDuration(sec) {
+      if (!sec || sec <= 0) return 'Pending pass';
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+    }
+
+    function formatCountdown(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `00:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function navigateTo(route) {
+      if (!ROUTE_META[route]) route = 'dashboard';
+      state.route = route;
+      saveState();
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.route === route));
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const activeView = document.getElementById(`view-${route}`);
+      if (activeView) activeView.classList.add('active');
+      document.getElementById('page-title').textContent = ROUTE_META[route].title;
+      document.getElementById('page-subtitle').textContent = ROUTE_META[route].subtitle;
+      if (window.location.hash !== `#${route}`) history.replaceState(null, '', `#${route}`);
+    }
+
+    document.querySelectorAll('[data-route]').forEach(link => {
+      link.addEventListener('click', (e) => { e.preventDefault(); navigateTo(link.dataset.route); });
+    });
+
+    function updateKPIsAndNavBadges() {
+      const totalUsed = state.capacitySegments.reduce((acc, s) => acc + Number(s.used), 0);
+      const totalProv = state.capacitySegments.reduce((acc, s) => acc + Number(s.total), 0);
+      const utilPct = totalProv > 0 ? ((totalUsed / totalProv) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpi-capacity').textContent = `${totalUsed.toFixed(1)} TB`;
+      document.getElementById('kpi-capacity-sub').textContent = `${utilPct}% of ${totalProv.toFixed(1)} TB provisioned`;
+      document.getElementById('capacity-panel-title').textContent =
+        `Orbital Storage Allocation (${totalUsed.toFixed(1)} TB Active / ${totalProv.toFixed(1)} TB Provisioned)`;
+
+      const escrowHeld = (state.orders || [])
+        .filter(o => o.escrowState === 'Funded in Escrow' || o.escrowState === 'Downlink Complete')
+        .reduce((sum, o) => sum + Number(o.price || 0), 0);
+      const settledOrdersProfit = (state.orders || [])
+        .filter(o => o.escrowState === 'Settled')
+        .reduce((sum, o) => sum + Math.max(0, Number(o.price || 0) - Number(o.cost || 0)), 0);
+
+      document.getElementById('kpi-escrow').textContent = `$${(escrowHeld / 1000).toFixed(1)}k`;
+      document.getElementById('kpi-escrow-sub').textContent = `${state.orders.length} orders • ${formatCurrency(settledOrdersProfit)} settled spread`;
+
+      const executedAcv = state.contracts.filter(c => c.status === 'Executed').reduce((sum, c) => sum + Number(c.acv), 0);
+      const closedWon = state.deals.filter(d => d.stage === 3).reduce((sum, d) => sum + Number(d.value), 0);
+      const monthlyRev = 178000 + Math.round(executedAcv / 12) + closedWon + settledOrdersProfit;
+      document.getElementById('kpi-revenue').textContent = `$${(monthlyRev / 1000).toFixed(1)}k`;
+
+      const runningCount = state.workloads.filter(w => w.state === 'Running').length;
+      document.getElementById('kpi-margin').textContent = `${(26.2 + runningCount * 0.45).toFixed(1)}%`;
+
+      document.getElementById('nav-orders-count').textContent = state.orders.length;
+      document.getElementById('nav-customers-count').textContent = state.customers.length;
+      document.getElementById('nav-contracts-count').textContent = state.contracts.length;
+      document.getElementById('nav-pipeline-count').textContent = state.deals.length;
+      document.getElementById('nav-workloads-count').textContent = state.workloads.length;
+      document.getElementById('nav-providers-count').textContent = state.providers.length;
+
+      document.getElementById('sidebar-operator-name').textContent = state.operator.name;
+      document.getElementById('sidebar-relay-label').textContent = state.operator.relay;
+      const initials = state.operator.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'PO';
+      document.getElementById('sidebar-avatar').textContent = initials;
+      document.getElementById('telem-relay').textContent = state.operator.relay;
+      document.getElementById('telem-nodes').textContent = state.nominalNodes;
+    }
+
+    function openOrderModal(catalogId) {
+      const sel = document.getElementById('ord-product');
+      if (catalogId && state.dataCatalog.some(c => c.id === catalogId)) {
+        sel.value = catalogId;
+      }
+      syncOrderPricingFromCatalog();
+      openModal('order-modal');
+    }
+
+    function syncOrderPricingFromCatalog() {
+      const id = document.getElementById('ord-product').value;
+      const item = state.dataCatalog.find(c => c.id === id) || state.dataCatalog[0];
+      if (!item) return;
+      document.getElementById('ord-price').value = item.price;
+      document.getElementById('ord-cost').value = item.cost;
+      updateOrderPreview();
+    }
+
+    function updateOrderPreview() {
+      const price = Number(document.getElementById('ord-price').value || 0);
+      const cost = Number(document.getElementById('ord-cost').value || 0);
+      const escrow = document.getElementById('ord-initial-escrow').value;
+      const spread = price - cost;
+      const pct = price > 0 ? ((spread / price) * 100).toFixed(1) : '0.0';
+      const unlocked = escrow === 'Funded in Escrow' || escrow === 'Settled';
+      document.getElementById('ord-margin-preview').innerHTML =
+        `Brokerage Spread: <strong>${formatCurrency(spread)} (${pct}%)</strong> • Vault access: <strong>${unlocked ? 'Unlocked for Upload/Download' : 'Locked until Funded in Escrow'}</strong>`;
+    }
+
+    async function submitNewOrder(e) {
+      e.preventDefault();
+      const buyerName = document.getElementById('ord-buyer').value.trim();
+      const catalogId = document.getElementById('ord-product').value;
+      const item = state.dataCatalog.find(c => c.id === catalogId) || state.dataCatalog[0];
+      const amountUsd = Math.max(1, Number(document.getElementById('ord-price').value || 0));
+      const escrowState = document.getElementById('ord-initial-escrow').value;
+      const cleanBase = getGatewayBaseUrl();
+
+      try {
+        const res = await fetch(`${cleanBase}/api/checkout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            buyerName,
+            itemName: item.name,
+            amountUsd,
+            escrowState
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Checkout request failed');
+
+        if (escrowState === 'Pending Funding' && data.checkoutUrl) {
+          showToast('Order saved to Supabase — redirecting to Stripe Checkout...');
+          window.location.href = data.checkoutUrl;
+          return;
+        }
+
+        await hydrateOrdersFromGateway();
+        e.target.reset();
+        syncOrderPricingFromCatalog();
+        closeModal('order-modal');
+        navigateTo('orders');
+        showToast(`Created storage order in Supabase (${escrowState}).`);
+      } catch (err) {
+        showToast(`Order error: ${err.message}`);
+      }
+    }
+
+    async function advanceOrderEscrow(orderId, nextState) {
+      const ord = state.orders.find(o => String(o.id) === String(orderId));
+      if (ord) {
+        ord.escrowState = nextState;
+      }
+      try {
+        await syncOrderToGateway(`/api/orders/${encodeURIComponent(orderId)}/settle`, { escrowState: nextState });
+      } catch (err) {}
+      await hydrateOrdersFromGateway();
+      saveState();
+      renderOrdersSection();
+      updateKPIsAndNavBadges();
+      showToast(`${orderId} state updated to "${nextState}".`);
+    }
+
+    function openDeliveryPackage(orderId) {
+      const ord = state.orders.find(o => String(o.id) === String(orderId));
+      if (!ord) return;
+      const unlocked = ord.escrowState === 'Funded in Escrow' || ord.escrowState === 'Downlink Complete' || ord.escrowState === 'Settled';
+      if (!unlocked) {
+        showToast(`Vault locked for ${ord.id}: fund escrow first.`);
+        return;
+      }
+      document.getElementById('delivery-modal-title').textContent = `${ord.id} — ${ord.productName}`;
+      document.getElementById('deliv-artifact').value = `${ord.artifact} • Buyer: ${ord.buyer} • Escrow: ${ord.escrowState}`;
+      document.getElementById('deliv-checksum').value = ord.checksum;
+      document.getElementById('deliv-token').value = `https://vault.persephus-os.sim.local/v1/storage/${ord.id}?token=${ord.deliveryToken}`;
+      openModal('delivery-modal');
+    }
+
+    function copyDeliveryManifest() {
+      const manifest = [
+        document.getElementById('delivery-modal-title').textContent,
+        document.getElementById('deliv-artifact').value,
+        document.getElementById('deliv-checksum').value,
+        document.getElementById('deliv-token').value
+      ].join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(manifest).then(() => showToast('Vault credentials copied to clipboard.')).catch(() => showToast('Manifest ready to copy.'));
+      } else {
+        showToast('Manifest ready to copy.');
+      }
+    }
+
+    function getEscrowBadgeClass(escrowState) {
+      if (escrowState === 'Settled') return 'badge-green';
+      if (escrowState === 'Funded in Escrow') return 'badge-blue';
+      if (escrowState === 'Downlink Complete') return 'badge-purple';
+      return 'badge-amber';
+    }
+
+    function renderOrdersSection() {
+      const catalogGrid = document.getElementById('data-catalog-cards');
+      if (catalogGrid) {
+        catalogGrid.innerHTML = state.dataCatalog.map(item => {
+          const spread = item.price - item.cost;
+          return `
+            <div class="market-card">
+              <div>
+                <h3>${escapeHtml(item.name)}</h3>
+                <p class="market-desc">${escapeHtml(item.desc)}</p>
+                <div class="market-specs">
+                  <div>
+                    <div class="spec-label">Category</div>
+                    <div class="spec-value">${escapeHtml(item.kind)}</div>
+                  </div>
+                  <div>
+                    <div class="spec-label">Orbital Node</div>
+                    <div class="spec-value">${escapeHtml(item.provider)}</div>
+                  </div>
+                  <div>
+                    <div class="spec-label">Upstream Cost</div>
+                    <div class="spec-value mono">${formatCurrency(item.cost)}</div>
+                  </div>
+                  <div>
+                    <div class="spec-label">Brokerage Spread</div>
+                    <div class="spec-value mono">${formatCurrency(spread)}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="market-footer">
+                <span class="price-tag">${formatCurrency(item.price)}</span>
+                <button class="btn btn-primary btn-sm" onclick="openOrderModal('${escapeHtml(item.id)}')">Buy Space</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      renderOrdersTable();
+    }
+
+    function renderOrdersTable() {
+      const tbody = document.getElementById('orders-tbody');
+      if (!tbody) return;
+      const filterVal = document.getElementById('order-escrow-filter')?.value || 'all';
+      const rows = (state.orders || []).filter(o => filterVal === 'all' || o.escrowState === filterVal);
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">No orders in Supabase yet. Click "+ Buy Storage / Transfer" above to create one.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(o => {
+        const unlocked = o.escrowState === 'Funded in Escrow' || o.escrowState === 'Downlink Complete' || o.escrowState === 'Settled';
+        let nextActionBtn = '';
+        if (o.escrowState === 'Pending Funding') {
+          nextActionBtn = `
+            <button class="btn btn-primary btn-xs" onclick="startStripeCheckout('${escapeHtml(o.id)}')">Pay via Stripe</button>
+            <button class="btn btn-ghost btn-xs" onclick="advanceOrderEscrow('${escapeHtml(o.id)}', 'Funded in Escrow')">Simulate Escrow</button>
+          `;
+        } else if (o.escrowState === 'Funded in Escrow') {
+          nextActionBtn = `<button class="btn btn-ghost btn-xs" onclick="advanceOrderEscrow('${escapeHtml(o.id)}', 'Downlink Complete')">Mark Synced</button>`;
+        } else if (o.escrowState === 'Downlink Complete') {
+          nextActionBtn = `<button class="btn btn-primary btn-xs" onclick="advanceOrderEscrow('${escapeHtml(o.id)}', 'Settled')">Release &amp; Settle</button>`;
+        } else {
+          nextActionBtn = `<span class="badge badge-green">Paid Out</span>`;
+        }
+
+        return `
+          <tr>
+            <td class="strong mono">${escapeHtml(o.id)}</td>
+            <td class="strong">${escapeHtml(o.buyer)}</td>
+            <td>
+              <div>${escapeHtml(o.productName)}</div>
+              <div class="provider-code">${escapeHtml(o.provider)}</div>
+            </td>
+            <td class="mono">
+              <div class="strong">${formatCurrency(o.price)}</div>
+              <div class="provider-code">Cost: ${formatCurrency(o.cost)}</div>
+            </td>
+            <td><span class="badge ${getEscrowBadgeClass(o.escrowState)}">${escapeHtml(o.escrowState)}</span></td>
+            <td>
+              ${unlocked
+                ? `<span class="badge badge-green">Unlocked</span> <div class="provider-code mono">${escapeHtml(o.artifact)}</div>`
+                : `<span class="badge badge-amber">Locked (Escrow)</span>`}
+            </td>
+            <td>
+              <div class="action-cell">
+                ${nextActionBtn}
+                <button class="btn btn-ghost btn-xs" onclick="openDeliveryPackage('${escapeHtml(o.id)}')">Vault Keys</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setMarketFilter(status) {
+      state.marketFilter = status;
+      saveState();
+      document.querySelectorAll('[data-market-filter]').forEach(btn => btn.classList.toggle('active-filter', btn.dataset.marketFilter === status));
+      renderMarketplace();
+    }
+
+    function renderMarketplace() {
+      const renderCards = (containerId, isFull) => {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const filtered = state.marketplace.filter(m => state.marketFilter === 'all' || m.status === state.marketFilter);
+        container.innerHTML = filtered.map(item => {
+          const dotClass = item.status === 'Available' ? 'dot-green' : item.status === 'Limited' ? 'dot-amber' : 'dot-blue';
+          const specs = isFull ? item.specsFull : item.specsDash;
+          const desc = isFull ? item.fullDesc : item.shortDesc;
+          const cta = isFull ? item.ctaFull : item.ctaDash;
+          const btnClass = item.status === 'Waitlist' ? 'btn-secondary' : 'btn-primary';
+          const modalTitle = item.status === 'Waitlist' ? `Waitlist: ${item.name}` : `Reserve: ${item.name}`;
+
+          return `
+            <div class="market-card">
+              <div>
+                <h3>${escapeHtml(item.name)}</h3>
+                <p class="market-desc">${escapeHtml(desc)}</p>
+                <div class="market-specs">
+                  ${specs.map(([label, val], idx) => `
+                    <div>
+                      <div class="spec-label">${escapeHtml(label)}</div>
+                      <div class="spec-value">
+                        ${idx === 2 ? `<span class="dot ${dotClass}"></span>` : ''}
+                        ${escapeHtml(val)}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="market-footer">
+                <span class="price-tag">${escapeHtml(item.price)}</span>
+                <button class="btn ${btnClass} btn-sm" onclick="openRequestModal('${escapeHtml(modalTitle)}', '${escapeHtml(item.reqType)}', '${escapeHtml(item.reqVal)}')">${escapeHtml(cta)}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+      renderCards('dashboard-marketplace-cards', false);
+      renderCards('full-marketplace-cards', true);
+    }
+
+    function getRequestBadgeClass(status) {
+      if (status === 'Approved') return 'badge-green';
+      if (status === 'Negotiation') return 'badge-amber';
+      if (status === 'Security review') return 'badge-purple';
+      return 'badge-blue';
+    }
+
+    function renderRequestsTable() {
+      const tbody = document.getElementById('requests-tbody');
+      const query = (document.getElementById('request-search')?.value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('request-status-filter')?.value || 'all';
+      const rows = state.requests.filter(r => {
+        const matchesStatus = statusFilter === 'all' || r.status === statusFilter;
+        const matchesText = !query || [r.customer, r.desc, r.type, r.owner, r.value, r.status].join(' ').toLowerCase().includes(query);
+        return matchesStatus && matchesText;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">No storage requests match the active filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td class="strong">${escapeHtml(r.customer)}</td>
+          <td>${escapeHtml(r.desc)}</td>
+          <td>${escapeHtml(r.type)}</td>
+          <td><span class="badge ${getRequestBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
+          <td class="strong">${escapeHtml(r.value)}</td>
+          <td>${escapeHtml(r.owner)}</td>
+          <td>
+            <div class="action-cell">
+              <select class="status-select" onchange="changeRequestStatus('${r.id}', this.value)">
+                ${['In review', 'Approved', 'Negotiation', 'Security review'].map(st => `<option value="${st}" ${r.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+              <button class="btn btn-ghost btn-xs" onclick="promoteRequestToPipeline('${r.id}')">→ Deal</button>
+              <button class="btn btn-danger btn-xs" onclick="deleteRequest('${r.id}')">✕</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function changeRequestStatus(id, newStatus) {
+      const req = state.requests.find(r => r.id === id);
+      if (!req) return;
+      req.status = newStatus;
+      saveState(); renderRequestsTable(); updateKPIsAndNavBadges();
+      showToast(`${req.customer} status updated to "${newStatus}".`);
+    }
+
+    function promoteRequestToPipeline(id) {
+      const req = state.requests.find(r => r.id === id);
+      if (!req) return;
+      const numericVal = parseInt(String(req.value).replace(/[^0-9]/g, ''), 10) || 15000;
+      state.deals.unshift({
+        id: 'dl-' + Date.now(), title: `${req.customer} — ${req.desc.slice(0, 22)}`,
+        type: req.type, owner: req.owner, value: numericVal,
+        stage: req.status === 'Negotiation' ? 2 : req.status === 'Approved' ? 3 : 1
+      });
+      saveState(); renderPipeline(); updateKPIsAndNavBadges();
+      showToast(`Promoted "${req.customer}" into Sales Pipeline.`);
+    }
+
+    function deleteRequest(id) {
+      state.requests = state.requests.filter(r => r.id !== id);
+      saveState(); renderRequestsTable(); updateKPIsAndNavBadges();
+      showToast('Removed request from queue.');
+    }
+
+    function renderCapacityTable() {
+      const tbody = document.getElementById('capacity-tbody');
+      tbody.innerHTML = state.capacitySegments.map(seg => {
+        const pct = seg.total > 0 ? Math.min(100, Math.round((seg.used / seg.total) * 100)) : 0;
+        let badgeHtml = `<span class="badge badge-green">Nominal (${pct}%)</span>`;
+        let fillClass = 'progress-fill';
+        if (seg.used === 0) badgeHtml = `<span class="badge badge-purple">Onboarding</span>`;
+        else if (pct >= 85) { badgeHtml = `<span class="badge badge-amber">Near Cap (${pct}%)</span>`; fillClass = 'progress-fill warn'; }
+
+        return `
+          <tr>
+            <td class="strong">${escapeHtml(seg.name)}</td>
+            <td class="mono">${seg.used.toFixed(1)} TB / ${seg.total.toFixed(1)} TB</td>
+            <td><div class="progress-track"><div class="${fillClass}" style="width: ${pct}%;"></div></div></td>
+            <td>${badgeHtml}</td>
+            <td>
+              <div class="action-cell">
+                <button class="btn btn-ghost btn-xs" onclick="adjustCapacity('${seg.id}', -1.0)">-1 TB</button>
+                <button class="btn btn-ghost btn-xs" onclick="adjustCapacity('${seg.id}', 1.0)">+1 TB</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function adjustCapacity(id, delta) {
+      const seg = state.capacitySegments.find(s => s.id === id);
+      if (!seg) return;
+      seg.used = Math.max(0, Math.min(seg.total, Number((seg.used + delta).toFixed(1))));
+      saveState(); renderCapacityTable(); updateKPIsAndNavBadges();
+      showToast(`${seg.name}: ${seg.used.toFixed(1)} / ${seg.total.toFixed(1)} TB allocated.`);
+    }
+
+    async function syncTelemetryNow() {
+      if (state.bridge.mode === 'celestrak') {
+        await fetchCelesTrakTelemetry(state.bridge.noradIds);
+        showToast('Synced live NORAD TLE orbital elements.');
+      } else if (state.bridge.mode === 'gateway') {
+        await fetchGatewayTelemetry(state.bridge.endpoint, state.bridge.token);
+        showToast('Synced orders & telemetry from Gateway.');
+      } else {
+        state.throughputGbps = Number((13.9 + Math.random() * 2.1).toFixed(1));
+        document.getElementById('telem-throughput').textContent = `${state.throughputGbps} Gbps`;
+        saveState(); renderCapacityTable(); updateKPIsAndNavBadges();
+        showToast('Simulated telemetry refreshed.');
+      }
+    }
+
+    function renderCustomersTable() {
+      const tbody = document.getElementById('customers-tbody');
+      const query = (document.getElementById('customer-search')?.value || '').toLowerCase().trim();
+      const filtered = state.customers.filter(c => !query || [c.org, c.tier, c.lead, c.health].join(' ').toLowerCase().includes(query));
+      tbody.innerHTML = filtered.map(c => {
+        const badgeClass = c.health === 'Healthy' ? 'badge-green' : c.health === 'Renewal Due' ? 'badge-amber' : 'badge-purple';
+        return `
+          <tr>
+            <td class="strong">${escapeHtml(c.org)}</td>
+            <td>${escapeHtml(c.tier)}</td>
+            <td class="mono">${Number(c.alloc).toFixed(1)} TB</td>
+            <td>${escapeHtml(c.lead)}</td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(c.health)}</span></td>
+            <td>
+              <div class="action-cell">
+                <button class="btn btn-ghost btn-xs" onclick="cycleCustomerHealth('${c.id}')">Cycle Health</button>
+                <button class="btn btn-danger btn-xs" onclick="deleteCustomer('${c.id}')">✕</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function cycleCustomerHealth(id) {
+      const order = ['Healthy', 'Renewal Due', 'Audit Active'];
+      const cust = state.customers.find(c => c.id === id);
+      if (!cust) return;
+      cust.health = order[(order.indexOf(cust.health) + 1) % order.length];
+      saveState(); renderCustomersTable();
+      showToast(`${cust.org} health set to ${cust.health}.`);
+    }
+
+    function deleteCustomer(id) {
+      state.customers = state.customers.filter(c => c.id !== id);
+      saveState(); renderCustomersTable(); updateKPIsAndNavBadges();
+      showToast('Customer account removed.');
+    }
+
+    function setBillingCycle(cycle) {
+      state.billingCycle = cycle; saveState();
+      document.getElementById('billing-monthly-btn').classList.toggle('active-filter', cycle === 'monthly');
+      document.getElementById('billing-annual-btn').classList.toggle('active-filter', cycle === 'annual');
+      renderPricing();
+    }
+
+    function renderPricing() {
+      const container = document.getElementById('pricing-cards');
+      const isAnnual = state.billingCycle === 'annual';
+      container.innerHTML = state.pricingPackages.map(pkg => {
+        const priceDisplay = isAnnual ? pkg.annualPrice : pkg.monthlyPrice;
+        const btnClass = pkg.btnText === 'Contact Sales' ? 'btn-secondary' : 'btn-primary';
+        return `
+          <div class="market-card">
+            <div>
+              <h3>${escapeHtml(pkg.name)}</h3>
+              <p class="market-desc">${escapeHtml(pkg.desc)}</p>
+              <p class="price-tag" style="margin-bottom: 12px;">${escapeHtml(priceDisplay)}</p>
+            </div>
+            <button class="btn ${btnClass} btn-sm" onclick="openRequestModal('Select Plan: ${escapeHtml(pkg.name)} (${isAnnual ? 'Annual' : 'Monthly'})', '${escapeHtml(pkg.type)}', '${escapeHtml(pkg.val)}')">${escapeHtml(pkg.btnText)}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderContractsTable() {
+      const tbody = document.getElementById('contracts-tbody');
+      tbody.innerHTML = state.contracts.map(c => {
+        const badgeClass = c.status === 'Executed' ? 'badge-green' : c.status === 'Redlines' ? 'badge-amber' : 'badge-purple';
+        return `
+          <tr>
+            <td class="strong mono">${escapeHtml(c.id)}</td>
+            <td>${escapeHtml(c.customer)}</td>
+            <td>${escapeHtml(c.term)}</td>
+            <td class="strong">${formatCurrency(c.acv)}</td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(c.status)}</span></td>
+            <td>
+              <select class="status-select" onchange="updateContractStatus('${c.id}', this.value)">
+                ${['Redlines', 'Security Sign-off', 'Executed'].map(st => `<option value="${st}" ${c.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateContractStatus(id, status) {
+      const c = state.contracts.find(x => x.id === id);
+      if (!c) return;
+      c.status = status; saveState(); renderContractsTable(); updateKPIsAndNavBadges();
+      showToast(`Contract ${c.id} updated to ${status}.`);
+    }
+
+    function renderPipeline() {
+      const board = document.getElementById('pipeline-board');
+      const stages = ['Discovery', 'Technical / Security', 'Negotiation', 'Closed Won (Nov)'];
+      const totalValue = state.deals.reduce((sum, d) => sum + Number(d.value), 0);
+      document.getElementById('pipeline-panel-title').textContent = `Commercial Sales Pipeline (${formatCurrency(totalValue)} Active)`;
+
+      board.innerHTML = stages.map((stageName, stageIdx) => {
+        const stageDeals = state.deals.filter(d => d.stage === stageIdx);
+        return `
+          <div class="pipeline-col" data-stage="${stageIdx}">
+            <div class="pipeline-col-header">
+              <span>${stageName}</span>
+              <span class="stage-count">${stageDeals.length}</span>
+            </div>
+            ${stageDeals.map(d => {
+              let actionBtn = '';
+              if (stageIdx < 2) actionBtn = `<button class="btn btn-ghost btn-xs" onclick="moveDeal('${d.id}', 1)">Advance →</button>`;
+              else if (stageIdx === 2) actionBtn = `<button class="btn btn-primary btn-xs" onclick="moveDeal('${d.id}', 1)">Close Won →</button>`;
+              else actionBtn = `<span class="badge badge-green">Active</span>`;
+              return `
+                <div class="deal-card">
+                  <div class="deal-title">${escapeHtml(d.title)}</div>
+                  <div class="deal-meta">${escapeHtml(d.type)} • ${escapeHtml(d.owner)}</div>
+                  <div class="deal-footer">
+                    <span>${formatCurrency(d.value)}</span>
+                    <div class="action-cell">
+                      ${stageIdx > 0 && stageIdx < 3 ? `<button class="btn btn-ghost btn-xs" onclick="moveDeal('${d.id}', -1)">←</button>` : ''}
+                      ${actionBtn}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function moveDeal(id, delta) {
+      const deal = state.deals.find(d => d.id === id);
+      if (!deal) return;
+      deal.stage = Math.max(0, Math.min(3, deal.stage + delta));
+      saveState(); renderPipeline(); updateKPIsAndNavBadges();
+    }
+
+    function renderWorkloadsTable() {
+      const tbody = document.getElementById('workloads-tbody');
+      tbody.innerHTML = state.workloads.map(w => {
+        const badgeClass = w.state === 'Running' ? 'badge-green' : w.state === 'Queued Pass' ? 'badge-amber' : 'badge-blue';
+        return `
+          <tr>
+            <td class="strong mono">${escapeHtml(w.id)}</td>
+            <td>${escapeHtml(w.name)}</td>
+            <td>${escapeHtml(w.pool)}</td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(w.state)}</span></td>
+            <td class="mono">${w.state === 'Queued Pass' ? 'Pending pass' : formatDuration(w.runtimeSec)}</td>
+            <td>
+              <div class="action-cell">
+                ${w.state === 'Running'
+                  ? `<button class="btn btn-ghost btn-xs" onclick="toggleWorkloadState('${w.id}', 'Paused')">Pause</button>`
+                  : `<button class="btn btn-primary btn-xs" onclick="toggleWorkloadState('${w.id}', 'Running')">Start Sync</button>`}
+                <button class="btn btn-danger btn-xs" onclick="terminateWorkload('${w.id}')">Cancel</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleWorkloadState(id, nextState) {
+      const w = state.workloads.find(x => x.id === id);
+      if (!w) return;
+      w.state = nextState;
+      if (nextState === 'Running' && w.runtimeSec === 0) w.runtimeSec = 1;
+      saveState(); renderWorkloadsTable(); updateKPIsAndNavBadges();
+      showToast(`Sync ${w.id} state set to ${nextState}.`);
+    }
+
+    function terminateWorkload(id) {
+      state.workloads = state.workloads.filter(x => x.id !== id);
+      saveState(); renderWorkloadsTable(); updateKPIsAndNavBadges();
+      showToast(`Cancelled sync ${id}.`);
+    }
+
+    function pingContainers() {
+      const running = state.workloads.filter(w => w.state === 'Running').length;
+      showToast(`Storage vault heartbeat acknowledged by ${running} active sync nodes (RTT 42ms).`);
+    }
+
+    function renderProvidersTables() {
+      const dashTbody = document.getElementById('dashboard-providers-tbody');
+      const fullTbody = document.getElementById('providers-tbody');
+
+      const buildRow = (p, includeAction) => {
+        const badgeClass = p.status === 'Online' ? 'badge-green' : p.status === 'Limited' ? 'badge-amber' : 'badge-purple';
+        const btnLabel = p.status === 'Pending MSA' ? 'Review MSA' : 'Inspect';
+        return `
+          <tr>
+            <td class="strong">${escapeHtml(p.name)} ${p.code ? `<span class="provider-code">${escapeHtml(p.code)}</span>` : ''}</td>
+            <td>${escapeHtml(p.type)}</td>
+            <td>${escapeHtml(p.alloc)}</td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(p.status)}</span></td>
+            <td>${escapeHtml(p.window)}</td>
+            ${includeAction ? `<td><button class="btn btn-ghost btn-sm" onclick="inspectProvider('${p.id}')">${btnLabel}</button></td>` : ''}
+          </tr>
+        `;
+      };
+      dashTbody.innerHTML = state.providers.map(p => buildRow(p, false)).join('');
+      fullTbody.innerHTML = state.providers.map(p => buildRow(p, true)).join('');
+    }
+
+    function inspectProvider(id) {
+      const p = state.providers.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('prov-active-id').value = p.id;
+      document.getElementById('provider-modal-title').textContent = `${p.name} ${p.code || ''} — Diagnostics`;
+      document.getElementById('prov-orbit').value = p.orbit || 'Low Earth Orbit • Ground Relay Linked';
+      document.getElementById('prov-telemetry').value = p.telemetry || 'Link telemetry nominal.';
+      document.getElementById('prov-sla').value = p.sla || `Status: ${p.status} • Next window: ${p.window}`;
+      document.getElementById('prov-approve-msa-btn').style.display = p.status === 'Pending MSA' ? 'inline-flex' : 'none';
+      openModal('provider-modal');
+    }
+
+    function approveProviderMSA() {
+      const id = document.getElementById('prov-active-id').value;
+      const p = state.providers.find(x => x.id === id);
+      if (!p) return;
+      p.status = 'Online'; p.window = 'Continuous (~45m pass)'; p.sla = '99.90% uptime SLA • MSA Executed & Active';
+      saveState(); renderProvidersTables(); closeModal('provider-modal');
+      showToast(`Executed MSA for ${p.name} — orbital storage node is now Online.`);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    document.querySelectorAll('.modal-backdrop').forEach(b => b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); }));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open')); });
+
+    function openRequestModal(title, defaultType = 'Orbital SSD', defaultValue = '$18,000') {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('req-type').value = defaultType;
+      document.getElementById('req-value').value = defaultValue;
+      openModal('request-modal');
+    }
+
+    function submitRequest(e) {
+      e.preventDefault();
+      const customer = document.getElementById('req-customer').value.trim();
+      const desc = document.getElementById('req-desc').value.trim();
+      const type = document.getElementById('req-type').value;
+      let value = document.getElementById('req-value').value.trim();
+      if (value && !value.startsWith('$') && !isNaN(Number(value.replace(/,/g, '')))) {
+        value = '$' + Number(value.replace(/,/g, '')).toLocaleString();
+      }
+      state.requests.unshift({ id: 'rq-' + Date.now(), customer, desc, type, status: 'In review', value, owner: state.operator.name });
+      e.target.reset(); saveState(); renderRequestsTable(); updateKPIsAndNavBadges(); closeModal('request-modal'); navigateTo('dashboard');
+      showToast(`Storage request logged for ${customer}.`);
+    }
+
+    function openCustomerModal() { openModal('customer-modal'); }
+    function submitNewCustomer(e) {
+      e.preventDefault();
+      state.customers.push({
+        id: 'cu-' + Date.now(),
+        org: document.getElementById('new-cust-org').value.trim(),
+        tier: document.getElementById('new-cust-tier').value,
+        alloc: parseFloat(document.getElementById('new-cust-alloc').value) || 1.0,
+        lead: document.getElementById('new-cust-lead').value.trim(),
+        health: document.getElementById('new-cust-health').value
+      });
+      e.target.reset(); saveState(); renderCustomersTable(); updateKPIsAndNavBadges(); closeModal('customer-modal');
+    }
+
+    function openContractModal() { openModal('contract-modal'); }
+    function submitNewContract(e) {
+      e.preventDefault();
+      const num = 130 + state.contracts.length;
+      state.contracts.push({
+        id: `OBX-2026-${num}`,
+        customer: document.getElementById('new-contract-cust').value.trim(),
+        term: document.getElementById('new-contract-term').value,
+        acv: parseInt(document.getElementById('new-contract-acv').value, 10) || 100000,
+        status: document.getElementById('new-contract-status').value
+      });
+      e.target.reset(); saveState(); renderContractsTable(); updateKPIsAndNavBadges(); closeModal('contract-modal');
+    }
+
+    function openDealModal() { openModal('deal-modal'); }
+    function submitNewDeal(e) {
+      e.preventDefault();
+      state.deals.push({
+        id: 'dl-' + Date.now(),
+        title: document.getElementById('new-deal-title').value.trim(),
+        type: document.getElementById('new-deal-type').value,
+        owner: document.getElementById('new-deal-owner').value.trim(),
+        value: parseInt(document.getElementById('new-deal-value').value, 10) || 50000,
+        stage: parseInt(document.getElementById('new-deal-stage').value, 10) || 0
+      });
+      e.target.reset(); saveState(); renderPipeline(); updateKPIsAndNavBadges(); closeModal('deal-modal');
+    }
+
+    function openWorkloadModal() { openModal('workload-modal'); }
+    async function submitNewWorkload(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-wk-name').value.trim();
+      const image = document.getElementById('new-wk-image').value.trim();
+      const pool = document.getElementById('new-wk-pool').value;
+      const wkState = document.getElementById('new-wk-state').value;
+      const jobNum = 9055 + state.workloads.length;
+      const newJob = { id: `SYNC-${jobNum}`, name, image, pool, state: wkState, runtimeSec: wkState === 'Running' ? 1 : 0 };
+
+      try {
+        await dispatchWorkloadToGateway(newJob);
+        showToast(`Dispatched sync SYNC-${jobNum} to orbital gateway.`);
+      } catch (err) {
+        showToast(`Queued locally (gateway offline: ${err.message})`);
+      }
+
+      state.workloads.unshift(newJob);
+      e.target.reset(); saveState(); renderWorkloadsTable(); updateKPIsAndNavBadges(); closeModal('workload-modal');
+    }
+
+    function openCapacityModal() { openModal('capacity-modal'); }
+    function submitNewCapacitySegment(e) {
+      e.preventDefault();
+      const used = parseFloat(document.getElementById('new-cap-used').value) || 0;
+      const total = parseFloat(document.getElementById('new-cap-total').value) || 10;
+      state.capacitySegments.push({ id: 'cap-' + Date.now(), name: document.getElementById('new-cap-name').value.trim(), used: Math.min(used, total), total });
+      e.target.reset(); saveState(); renderCapacityTable(); updateKPIsAndNavBadges(); closeModal('capacity-modal');
+    }
+
+    function openOnboardProviderModal() { openModal('onboard-provider-modal'); }
+    function submitNewProvider(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-prov-name').value.trim();
+      const type = document.getElementById('new-prov-type').value.trim();
+      const alloc = document.getElementById('new-prov-alloc').value.trim();
+      const status = document.getElementById('new-prov-status').value;
+      const windowStr = document.getElementById('new-prov-window').value.trim();
+      state.providers.push({
+        id: 'prov-' + Date.now(), name, code: '', type, alloc, status, window: windowStr,
+        orbit: 'Low Earth Orbit • Ground Relay Link Configured',
+        telemetry: `Storage node registered under ${type}; allocation profile: ${alloc}.`,
+        sla: `Status: ${status} • Next window: ${windowStr}`
+      });
+      e.target.reset(); saveState(); renderProvidersTables(); updateKPIsAndNavBadges(); closeModal('onboard-provider-modal');
+    }
+
+    function openOperatorModal() {
+      document.getElementById('op-name-input').value = state.operator.name;
+      document.getElementById('relay-region').value = state.operator.relay;
+      openModal('operator-modal');
+    }
+
+    function saveOperatorPrefs() {
+      state.operator = {
+        name: document.getElementById('op-name-input').value.trim() || 'Persephus OS Admin',
+        relay: document.getElementById('relay-region').value
+      };
+      saveState(); updateKPIsAndNavBadges(); closeModal('operator-modal');
+    }
+
+    function exportCurrentViewCSV() {
+      let headers = ['Customer', 'Storage Request', 'Tier', 'Status', 'Value', 'Owner'];
+      let rows = state.requests.map(r => [r.customer, r.desc, r.type, r.status, r.value, r.owner]);
+      if (state.route === 'orders') {
+        headers = ['Order ID', 'Buyer', 'Storage / Pass', 'Node', 'Price', 'Cost', 'Escrow State', 'Artifact'];
+        rows = state.orders.map(o => [o.id, o.buyer, o.productName, o.provider, o.price, o.cost, o.escrowState, o.artifact]);
+      }
+      const csv = [headers, ...rows].map(row => row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `persephus-os-${state.route}.csv`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function updateLiveIndicator() {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-status-text');
+      const mode = state.bridge?.mode || 'gateway';
+      dot.style.backgroundColor = mode === 'gateway' ? 'var(--accent-cyan)' : mode === 'celestrak' ? 'var(--status-blue)' : 'var(--status-green)';
+      label.textContent = mode === 'gateway' ? 'Ground Gateway Live' : mode === 'celestrak' ? 'NORAD TLE Live' : 'LEO Constellation Live (Sim)';
+    }
+
+    setInterval(() => {
+      state.passSeconds = state.passSeconds > 1 ? state.passSeconds - 1 : 2280;
+      document.getElementById('telem-pass').textContent = formatCountdown(state.passSeconds);
+
+      if (state.passSeconds % 3 === 0) {
+        const jitter = (Math.random() - 0.5) * 0.4;
+        state.throughputGbps = Number(Math.max(12.1, Math.min(18.4, state.throughputGbps + jitter)).toFixed(1));
+        document.getElementById('telem-throughput').textContent = `${state.throughputGbps} Gbps`;
+      }
+
+      let changed = false;
+      state.workloads.forEach(w => { if (w.state === 'Running') { w.runtimeSec += 1; changed = true; } });
+      if (changed && state.route === 'workloads') renderWorkloadsTable();
+    }, 1000);
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg; toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    /* ========== Contextual Guided Tour ========== */
+    const TOUR_SEEN_KEY = 'persephus_os_tour_seen_v5';
+    let tourActive = false;
+    let tourStep = 0;
+
+    const TOUR_STEPS = [
+      {
+        id: 'welcome',
+        title: 'Welcome to Persephus OS',
+        body: 'Store and retrieve data from LEO satellites directly from your laptop. This 60-second walkthrough shows the two core actions: link a satellite and buy vault space.',
+        target: null,
+        placement: 'center',
+        route: 'dashboard'
+      },
+      {
+        id: 'telemetry',
+        title: 'Live constellation status',
+        body: 'This bar shows your current ground relay, OISL mesh throughput, and next pass window. Everything here updates in real time once a live link is active.',
+        target: '.telemetry-bar',
+        placement: 'bottom',
+        route: 'dashboard'
+      },
+      {
+        id: 'connect',
+        title: 'Connect a satellite feed',
+        body: 'Click this pill to open the Satellite & Ground-Link Bridge. You can stay in simulator mode, pull live NORAD TLE data, or point at your own ground-station API / WebSocket.',
+        target: '.sync-pill',
+        placement: 'bottom',
+        route: 'dashboard'
+      },
+      {
+        id: 'bridge-modal',
+        title: 'Choose your data source',
+        body: 'Pick Demo Simulator, live CelesTrak NORAD TLE, or a real gateway URL + token. Hit “Test Uplink” then “Apply & Connect”. The status pill turns blue/cyan when live.',
+        target: '#bridge-modal .modal',
+        placement: 'left',
+        route: 'dashboard',
+        before: function() {
+          var backdrop = document.getElementById('bridge-modal');
+          if (!backdrop.classList.contains('open')) openBridgeModal();
+          backdrop.style.zIndex = '250';
+          backdrop.style.background = 'transparent';
+          backdrop.style.backdropFilter = 'none';
+          backdrop.style.webkitBackdropFilter = 'none';
+          backdrop.style.pointerEvents = 'none';
+          var modal = backdrop.querySelector('.modal');
+          if (modal) {
+            modal.style.pointerEvents = 'none';
+            modal.style.boxShadow = '0 20px 50px rgba(0,0,0,0.25)';
+          }
+        },
+        after: function() {
+          var backdrop = document.getElementById('bridge-modal');
+          backdrop.style.zIndex = '';
+          backdrop.style.background = '';
+          backdrop.style.backdropFilter = '';
+          backdrop.style.webkitBackdropFilter = '';
+          backdrop.style.pointerEvents = '';
+          var modal = backdrop.querySelector('.modal');
+          if (modal) {
+            modal.style.pointerEvents = '';
+            modal.style.boxShadow = '';
+          }
+          closeModal('bridge-modal');
+        }
+      },
+      {
+        id: 'buy-cta',
+        title: 'Buy storage from your laptop',
+        body: 'Once linked, reserve orbital SSD, hardened vaults, or downlink passes. This button opens the order form — no terminal required.',
+        target: 'button.btn-secondary[onclick="openOrderModal()"]',
+        placement: 'bottom',
+        route: 'dashboard'
+      },
+      {
+        id: 'orders-nav',
+        title: 'Storage & Vault Orders',
+        body: 'All purchases land here. Fund escrow (Stripe or simulated), unlock vault credentials, and track delivery. Let’s jump to the Orders view.',
+        target: 'a[data-route="orders"]',
+        placement: 'right',
+        route: 'dashboard',
+        before: function() { navigateTo('orders'); }
+      },
+      {
+        id: 'catalog',
+        title: 'Pick a storage block or pass',
+        body: 'Choose a 1 TB lease, 5 TB sovereign vault, uplink slot, or downlink retrieval. Prices and upstream costs are shown so you see the brokerage spread.',
+        target: '#data-catalog-cards',
+        placement: 'bottom',
+        route: 'orders'
+      },
+      {
+        id: 'escrow',
+        title: 'Escrow → unlock vault keys',
+        body: 'After you create an order, advance it through “Funded in Escrow”. Only then can you open Vault Keys and copy the mount endpoint + SHA-256 checksum to your machine.',
+        target: '#view-orders .panel:last-of-type',
+        placement: 'bottom',
+        route: 'orders'
+      },
+      {
+        id: 'done',
+        title: 'You’re ready',
+        body: 'Connect a live feed, buy a storage block, fund escrow, and pull data down to your laptop. Restart this tour anytime with the button in the bottom-left.',
+        target: null,
+        placement: 'center',
+        route: 'orders'
+      }
+    ];
+
+    function getTourTargetRect(selector) {
+      if (!selector) return null;
+      var el = document.querySelector(selector);
+      if (!el) return null;
+      var r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return null;
+      return r;
+    }
+
+    function positionTourTooltip(step, rect) {
+      var tip = document.getElementById('tour-tooltip');
+      var pad = 14;
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      tip.style.left = '';
+      tip.style.top = '';
+      tip.style.right = '';
+      tip.style.bottom = '';
+      tip.style.transform = '';
+
+      if (!rect || step.placement === 'center') {
+        tip.style.left = '50%';
+        tip.style.top = '50%';
+        tip.style.transform = 'translate(-50%, -50%)';
+        return;
+      }
+
+      var tipW = Math.min(300, vw - pad * 2);
+      var tipH = tip.offsetHeight || 180;
+      var left, top;
+
+      if (step.placement === 'bottom') {
+        left = rect.left + rect.width / 2 - tipW / 2;
+        top = rect.bottom + 12;
+      } else if (step.placement === 'top') {
+        left = rect.left + rect.width / 2 - tipW / 2;
+        top = rect.top - tipH - 12;
+      } else if (step.placement === 'right') {
+        left = rect.right + 12;
+        top = rect.top + rect.height / 2 - tipH / 2;
+      } else {
+        left = rect.left - tipW - 12;
+        top = rect.top + rect.height / 2 - tipH / 2;
+      }
+
+      left = Math.max(pad, Math.min(left, vw - tipW - pad));
+      top = Math.max(pad, Math.min(top, vh - tipH - pad));
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+    }
+
+    function updateTourSpotlight(rect) {
+      var spot = document.getElementById('tour-spotlight');
+      var overlay = document.getElementById('tour-overlay');
+      if (!rect) {
+        spot.classList.remove('visible');
+        spot.style.cssText = '';
+        overlay.classList.remove('has-spot');
+        return;
+      }
+      var pad = 6;
+      spot.style.left = (rect.left - pad) + 'px';
+      spot.style.top = (rect.top - pad) + 'px';
+      spot.style.width = (rect.width + pad * 2) + 'px';
+      spot.style.height = (rect.height + pad * 2) + 'px';
+      spot.classList.add('visible');
+      overlay.classList.add('has-spot');
+    }
+
+    function clearTourClickables() {
+      document.querySelectorAll('.tour-clickable').forEach(function(el) {
+        el.classList.remove('tour-clickable');
+      });
+    }
+
+    function renderTourStep() {
+      if (!tourActive) return;
+      var step = TOUR_STEPS[tourStep];
+      if (!step) { endTour(); return; }
+
+      clearTourClickables();
+      if (step.route && state.route !== step.route) {
+        navigateTo(step.route);
+      }
+      if (typeof step.before === 'function') step.before();
+
+      if (step.target) {
+        var el = document.querySelector(step.target);
+        if (el) {
+          try {
+            el.scrollIntoView({ block: 'center', behavior: 'instant' in HTMLElement.prototype ? 'instant' : 'auto' });
+          } catch (e) {
+            try { el.scrollIntoView(true); } catch (e2) {}
+          }
+          el.classList.add('tour-clickable');
+        }
+      }
+
+      var rect = getTourTargetRect(step.target);
+      updateTourSpotlight(rect);
+
+      var progress = document.getElementById('tour-progress');
+      progress.innerHTML = TOUR_STEPS.map(function(_, i) {
+        return '<span class="tour-dot ' + (i === tourStep ? 'active' : i < tourStep ? 'done' : '') + '"></span>';
+      }).join('');
+
+      document.getElementById('tour-step-label').textContent = 'Step ' + (tourStep + 1) + ' of ' + TOUR_STEPS.length;
+      document.getElementById('tour-title').textContent = step.title;
+      document.getElementById('tour-body').textContent = step.body;
+
+      var prevBtn = document.getElementById('tour-prev');
+      var nextBtn = document.getElementById('tour-next');
+      prevBtn.style.visibility = tourStep === 0 ? 'hidden' : 'visible';
+      nextBtn.textContent = tourStep === TOUR_STEPS.length - 1 ? 'Finish' : 'Next';
+
+      var tip = document.getElementById('tour-tooltip');
+      tip.classList.remove('hidden');
+      requestAnimationFrame(function() { positionTourTooltip(step, rect); });
+    }
+
+    function startTour(fromStep) {
+      if (typeof fromStep !== 'number') fromStep = 0;
+      tourActive = true;
+      tourStep = fromStep;
+      document.body.classList.add('tour-active');
+      var overlay = document.getElementById('tour-overlay');
+      overlay.classList.add('active');
+      overlay.classList.remove('has-spot');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.getElementById('tour-launcher').classList.add('hidden');
+      document.getElementById('tour-tooltip').classList.remove('hidden');
+      document.querySelectorAll('.modal-backdrop.open').forEach(function(m) {
+        m.classList.remove('open');
+      });
+      renderTourStep();
+    }
+
+    function endTour(markSeen, skipAfter) {
+      if (markSeen === undefined) markSeen = true;
+      if (!skipAfter) {
+        var step = TOUR_STEPS[tourStep];
+        if (step && typeof step.after === 'function') {
+          try { step.after(); } catch (e) {}
+        }
+      }
+      tourActive = false;
+      clearTourClickables();
+      document.body.classList.remove('tour-active');
+
+      var overlay = document.getElementById('tour-overlay');
+      var tip = document.getElementById('tour-tooltip');
+      var spot = document.getElementById('tour-spotlight');
+      var launcher = document.getElementById('tour-launcher');
+
+      if (overlay) {
+        overlay.classList.remove('active', 'has-spot');
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.style.cssText = '';
+      }
+      if (tip) {
+        tip.classList.add('hidden');
+        tip.style.cssText = '';
+      }
+      if (spot) {
+        spot.classList.remove('visible');
+        spot.style.cssText = '';
+      }
+      if (launcher) launcher.classList.remove('hidden');
+
+      document.querySelectorAll('.modal-backdrop.open').forEach(function(m) {
+        m.classList.remove('open');
+      });
+
+      if (markSeen) {
+        try { localStorage.setItem(TOUR_SEEN_KEY, '1'); } catch (e) {}
+      }
+
+      try { navigateTo('dashboard'); } catch (e) {}
+    }
+
+    function nextTourStep() {
+      var step = TOUR_STEPS[tourStep];
+      if (step && typeof step.after === 'function') {
+        try { step.after(); } catch (e) {}
+      }
+      if (tourStep >= TOUR_STEPS.length - 1) {
+        endTour(true, true);
+        showToast('Tour complete — try connecting a feed or buying storage.');
+        return;
+      }
+      tourStep += 1;
+      renderTourStep();
+    }
+
+    function prevTourStep() {
+      if (tourStep <= 0) return;
+      var step = TOUR_STEPS[tourStep];
+      if (step && typeof step.after === 'function') {
+        try { step.after(); } catch (e) {}
+      }
+      tourStep -= 1;
+      renderTourStep();
+    }
+
+    document.getElementById('tour-next').addEventListener('click', nextTourStep);
+    document.getElementById('tour-prev').addEventListener('click', prevTourStep);
+    document.getElementById('tour-skip').addEventListener('click', function() { endTour(true); });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && tourActive) {
+        e.preventDefault();
+        endTour(true, true);
+      }
+    });
+    document.getElementById('tour-overlay').addEventListener('click', function(e) {
+      if (!tourActive) return;
+      if (e.target === this || e.target.id === 'tour-spotlight') {
+        endTour(true, true);
+      }
+    });
+
+    window.addEventListener('resize', function() {
+      if (tourActive) renderTourStep();
+    });
+
+    window.forceEndTour = function() {
+      tourActive = false;
+      try { clearTourClickables(); } catch (e) {}
+      document.body.classList.remove('tour-active');
+      var overlay = document.getElementById('tour-overlay');
+      var tip = document.getElementById('tour-tooltip');
+      var spot = document.getElementById('tour-spotlight');
+      if (overlay) { overlay.classList.remove('active', 'has-spot'); overlay.style.cssText = ''; }
+      if (tip) { tip.classList.add('hidden'); tip.style.cssText = ''; }
+      if (spot) { spot.classList.remove('visible'); spot.style.cssText = ''; }
+      document.querySelectorAll('.modal-backdrop.open').forEach(function(m) { m.classList.remove('open'); });
+      var launcher = document.getElementById('tour-launcher');
+      if (launcher) launcher.classList.remove('hidden');
+      try { navigateTo('dashboard'); } catch (e) {}
+    };
+
+    function maybeAutoStartTour() {
+      var launcher = document.getElementById('tour-launcher');
+      if (launcher && !tourActive) launcher.classList.remove('hidden');
+
+      var seen = false;
+      try { seen = !!localStorage.getItem(TOUR_SEEN_KEY); } catch (e) {}
+      if (seen) return;
+
+      setTimeout(function() {
+        if (!tourActive && !document.querySelector('.modal-backdrop.open')) {
+          startTour(0);
+        }
+      }, 700);
+    }
+
+    function renderAll() {
+      updateLiveIndicator(); updateKPIsAndNavBadges(); renderMarketplace(); renderOrdersSection();
+      renderRequestsTable(); renderProvidersTables(); renderCapacityTable(); renderCustomersTable();
+      renderPricing(); renderContractsTable(); renderPipeline(); renderWorkloadsTable();
+      document.getElementById('telem-pass').textContent = formatCountdown(state.passSeconds);
+      document.getElementById('telem-throughput').textContent = `${state.throughputGbps} Gbps`;
+    }
+
+    renderAll();
+    startActiveBridge();
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const checkoutParam = urlParams.get('checkout');
+    const returnedOrderId = urlParams.get('orderId');
+    const initialHash = window.location.hash.replace('#', '');
+
+    (async () => {
+      await hydrateOrdersFromGateway();
+
+      if (checkoutParam === 'success') {
+        navigateTo('orders');
+        if (returnedOrderId) {
+          await advanceOrderEscrow(returnedOrderId, 'Funded in Escrow');
+          showToast(`Payment confirmed! ${returnedOrderId} is now Funded in Escrow and Vault Keys are unlocked.`);
+        } else {
+          showToast('Stripe payment completed! Syncing order status...');
+        }
+        history.replaceState(null, '', '/vault.html#orders');
+      } else if (checkoutParam === 'cancelled') {
+        navigateTo('orders');
+        showToast(`Stripe checkout cancelled${returnedOrderId ? ` for ${returnedOrderId}` : ''} — order remains Pending Funding.`);
+        history.replaceState(null, '', '/vault.html#orders');
+      } else {
+        navigateTo(initialHash && ROUTE_META[initialHash] ? initialHash : state.route);
+      }
+    })();
+
+    maybeAutoStartTour();
+  </script>
+</body>
+</html>
