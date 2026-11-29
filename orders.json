@@ -1,0 +1,48 @@
+[
+  {
+    "id": "ORD-401",
+    "buyer": "Polaris NewSpace",
+    "catalogId": "cat-1",
+    "productName": "L-Band SAR Flood Strip",
+    "provider": "Helios Telemetry",
+    "price": 12500,
+    "cost": 8800,
+    "escrowState": "Funded in Escrow",
+    "artifact": "sar_flood_strip_20261128_01.geotiff (1.8 GB)",
+    "checksum": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    "deliveryToken": "obx_dlv_8841_polaris_locked_until_settled",
+    "createdAt": "2026-11-28T13:21:11.449Z",
+    "updatedAt": "2026-11-28T13:21:11.463Z"
+  },
+  {
+    "id": "ORD-402",
+    "buyer": "Polaris NewSpace",
+    "catalogId": "cat-1",
+    "productName": "L-Band SAR Flood Strip",
+    "provider": "Helios Telemetry",
+    "price": 12500,
+    "cost": 8800,
+    "escrowState": "Pending Funding",
+    "artifact": "sar_flood_strip_20261128_01.geotiff (1.8 GB)",
+    "checksum": "sha256:530473171338db849ea086688b35b0043d4ab13e0045b3370a27df19e33362d9",
+    "deliveryToken": "obx_dlv_73997ac4761c47cf956d5c4e",
+    "createdAt": "2026-11-28T13:22:15.582Z",
+    "updatedAt": "2026-11-28T13:35:22.802Z",
+    "stripeSessionId": "cs_live_agt6wwoCNd6ebgkADqdjiU7hFMkdhHqVEuXIe10WysqJf0gknKGFUqLSpX"
+  },
+  {
+    "id": "ORD-403",
+    "buyer": "OrbitalAI",
+    "catalogId": "cat-1",
+    "productName": "L-Band SAR Flood Strip",
+    "provider": "Helios Telemetry",
+    "price": 12500,
+    "cost": 8800,
+    "escrowState": "Pending Funding",
+    "artifact": "sar_flood_strip_20261128_01.geotiff (1.8 GB)",
+    "checksum": "sha256:5825a1398fdf5231c8580c42e7fd8f28d80a641d9c0752301f987fa2f03573dc",
+    "deliveryToken": "obx_dlv_bb802363e42313a2525832af",
+    "createdAt": "2026-11-28T13:27:51.211Z",
+    "updatedAt": "2026-11-28T13:27:51.211Z"
+  }
+]

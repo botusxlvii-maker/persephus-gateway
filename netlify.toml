@@ -1,0 +1,23 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/orders"
+  to = "/.netlify/functions/orders"
+  status = 200
+
+[[redirects]]
+  from = "/api/checkout"
+  to = "/.netlify/functions/checkout"
+  status = 200
+
+[[redirects]]
+  from = "/api/orders/:id/settle"
+  to = "/.netlify/functions/settle"
+  status = 200
+
+[[redirects]]
+  from = "/"
+  to = "/vault.html"
+  status = 200
